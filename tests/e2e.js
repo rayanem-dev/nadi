@@ -36,13 +36,13 @@ async function mesurer(page, ou) {
   await page.fill('[name=identifiant]', 'gerant');
   await page.fill('[name=passe]', 'motdepasse1');
   await clic('main button');
-  exiger(await page.locator('nav a').count() === 7, 'menu du gérant');
+  exiger(await page.locator('nav a').count() === 9, 'menu du gérant');
 
   await voir('formules');
   await page.fill('[name=nom]', 'Mensuel'); await page.fill('[name=jours]', '30'); await page.fill('[name=prix]', '3000');
   await clic('.grille button');
   await voir('adherents');
-  await page.fill('.grille [name=nom]', '<b>Exemple</b>'); await page.fill('.grille [name=prenom]', 'Adhérent'); await page.fill('[name=telephone]', '0000 00 00 00');
+  await page.fill('.grille [name=nom]', '<b>Exemple</b>'); await page.fill('.grille [name=prenom]', 'Adhérent'); await page.fill('[name=telephone]', '0500 00 00 00');
   await clic('.grille button');
   const fiche = page.url();
   exiger((await page.textContent('h1')).includes('<b>Exemple</b>'), 'nom échappé');
@@ -87,7 +87,7 @@ async function mesurer(page, ou) {
   exiger(await page.locator('.appel li').count() === 1, 'inscription à la séance');
   await mesurer(page, 'séance');
 
-  const pages = ['accueil', 'scanner', 'adherents', 'caisse', 'planning', 'formules', 'reglages'];
+  const pages = ['accueil', 'scanner', 'adherents', 'caisse', 'planning', 'rappels', 'stats', 'formules', 'reglages'];
   for (const langue of ['fr', 'ar', 'en']) {
     for (const theme of ['light', 'dark']) {
       await ctx.addCookies([{ name: 'nadi_lang', value: langue, url: base }]);
@@ -107,6 +107,13 @@ async function mesurer(page, ou) {
   await ctx.addCookies([{ name: 'nadi_lang', value: 'fr', url: base }]);
   await page.setViewportSize({ width: 390, height: 844 });
 
+  await voir('rappels');
+  exiger((await page.getAttribute('table a[href^="https://wa.me/"]', 'href') || '').length > 20 || await page.locator('table').count() === 0, 'lien WhatsApp');
+  await voir('stats');
+  const csv = await Promise.all([page.waitForEvent('download'), page.click('text=Exporter les reçus (CSV)')]);
+  exiger(csv[0].suggestedFilename().endsWith('.csv'), 'export CSV');
+  if (captures) await page.screenshot({ path: captures + '/stats.png', fullPage: true });
+
   const connecterSimple = async (ident, passe) => {
     await voir('accueil');
     await page.fill('[name=club]', 'essai'); await page.fill('[name=identifiant]', ident); await page.fill('[name=passe]', passe);
@@ -116,10 +123,10 @@ async function mesurer(page, ou) {
   await clic('header .sortie button');
   await page.fill('[name=club]', 'essai'); await page.fill('[name=identifiant]', 'accueil'); await page.fill('[name=passe]', 'motdepasse2');
   await clic('main button');
-  exiger(await page.locator('nav a').count() === 5, 'menu de l’accueil');
+  exiger(await page.locator('nav a').count() === 6, 'menu de l’accueil');
   await voir('reglages');
   exiger(await page.locator('[name=passe]').count() === 0, 'réglages interdits à l’accueil');
-  for (const p of pages.slice(0, 5)) { await voir(p); await mesurer(page, `accueil/${p}`); }
+  for (const p of pages.slice(0, 6)) { await voir(p); await mesurer(page, `accueil/${p}`); }
   await clic('header .sortie button');
 
   await connecterSimple('coach', 'motdepasse3');

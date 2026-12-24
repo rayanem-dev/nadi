@@ -5,7 +5,7 @@ require_once __DIR__ . '/Sauvegardes.php';
 
 final class AdaptateurNadi implements SauvegardesHote
 {
-    private const TABLES = ['utilisateurs', 'adherents', 'formules', 'abonnements', 'gels', 'recus', 'compteurs', 'creneaux', 'presences', 'coachs', 'cours', 'seances', 'inscriptions'];
+    private const TABLES = ['utilisateurs', 'adherents', 'formules', 'abonnements', 'gels', 'recus', 'compteurs', 'creneaux', 'presences', 'coachs', 'cours', 'seances', 'inscriptions', 'rappels'];
 
     public function application(): string { return 'nadi'; }
     public function version(): string { return (string) (json_decode((string) @file_get_contents(($_SERVER['DOCUMENT_ROOT'] ?? '') . '/version.json'), true)['version'] ?? ''); }

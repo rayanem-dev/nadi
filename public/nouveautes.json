@@ -1,4 +1,7 @@
-{"versions":[{"version":"2026.12.24.3","date":"2026-12-24",
+{"versions":[{"version":"2026.12.24.4","date":"2026-12-24",
+"fr":["Rappels à envoyer par WhatsApp ou SMS.","Statistiques et export des adhérents et des reçus."],
+"en":["Reminders to send by WhatsApp or SMS.","Statistics, and export of members and receipts."],
+"ar":["تذكيرات ترسل عبر واتساب أو رسالة قصيرة.","إحصائيات وتصدير المنخرطين والوصولات."]},{"version":"2026.12.24.3","date":"2026-12-24",
 "fr":["Cours de la semaine, réservations et liste d’attente.","Appel des cours et commissions des coachs."],
 "en":["Weekly classes, bookings and waiting list.","Class attendance and coach fees."],
 "ar":["دروس الأسبوع والحجز وقائمة الانتظار.","تسجيل الحضور في الدروس وأجور المدربين."]},{"version":"2026.12.24.2","date":"2026-12-24",

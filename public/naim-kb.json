@@ -1,7 +1,7 @@
 {
     "schema": 1,
     "appli": "nadi",
-    "version": "2026.12.24.3",
+    "version": "2026.12.24.4",
     "passages": [
         {
             "id": "connexion",
@@ -241,6 +241,54 @@
             "titre": "كيف أتابع أجور المدربين؟",
             "texte": "أنشئ المدرب مع أجر الحصة. كل حضور مؤكد يُحتسب حصة. في «الحصص» قسم «أجور المدربين» سجّل مبلغ الشهر كمدفوع.",
             "url": "index.php?p=aide#commissions",
+            "audience": "responsable"
+        },
+        {
+            "id": "rappels",
+            "langue": "fr",
+            "titre": "Comment relancer les adhérents ?",
+            "texte": "Ouvrez « Rappels » : fins d’abonnement, séances presque épuisées et restes à payer. Envoyez le message par WhatsApp ou SMS puis touchez « Fait ».",
+            "url": "index.php?p=aide#rappels",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "rappels",
+            "langue": "en",
+            "titre": "How do I send reminders?",
+            "texte": "Open “Reminders”: subscriptions ending, few sessions left and balances due. Send the message by WhatsApp or SMS, then tap “Done”.",
+            "url": "index.php?p=aide#rappels",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "rappels",
+            "langue": "ar",
+            "titre": "كيف أذكّر المنخرطين؟",
+            "texte": "افتح «التذكيرات»: اشتراكات تنتهي وحصص على وشك النفاد ومبالغ غير مسددة. أرسل الرسالة عبر واتساب أو رسالة قصيرة ثم اضغط «تم».",
+            "url": "index.php?p=aide#rappels",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "statistiques",
+            "langue": "fr",
+            "titre": "Comment voir les statistiques et exporter ?",
+            "texte": "Ouvrez « Statistiques » pour l’affluence par heure, les renouvellements et les recettes sur 30 ou 90 jours. Vous pouvez exporter les adhérents et les reçus.",
+            "url": "index.php?p=aide#statistiques",
+            "audience": "responsable"
+        },
+        {
+            "id": "statistiques",
+            "langue": "en",
+            "titre": "How do I see statistics and export?",
+            "texte": "Open “Statistics” for check-ins by hour, renewals and takings over 30 or 90 days. You can export members and receipts.",
+            "url": "index.php?p=aide#statistiques",
+            "audience": "responsable"
+        },
+        {
+            "id": "statistiques",
+            "langue": "ar",
+            "titre": "كيف أطّلع على الإحصائيات وأصدّر البيانات؟",
+            "texte": "افتح «الإحصائيات» لمعرفة الإقبال حسب الساعة والتجديدات والمداخيل خلال 30 أو 90 يوما. يمكنك تصدير المنخرطين والوصولات.",
+            "url": "index.php?p=aide#statistiques",
             "audience": "responsable"
         },
         {

@@ -48,6 +48,7 @@ function schema_club(int $id): void
         'seances' => "id INT AUTO_INCREMENT PRIMARY KEY, cours_id INT NOT NULL, date DATE NOT NULL, coach_id INT NOT NULL, annulee TINYINT NOT NULL DEFAULT 0,
             tarif BIGINT NULL, versee DATETIME NULL, UNIQUE (cours_id, date), INDEX (date)",
         'inscriptions' => "id INT AUTO_INCREMENT PRIMARY KEY, seance_id INT NOT NULL, adherent_id INT NOT NULL, present TINYINT NOT NULL DEFAULT 0, UNIQUE (seance_id, adherent_id)",
+        'rappels' => "id INT AUTO_INCREMENT PRIMARY KEY, abonnement_id INT NOT NULL, type VARCHAR(8) NOT NULL, quand DATETIME NOT NULL, auteur VARCHAR(120) NOT NULL, INDEX (abonnement_id, type)",
     ];
     foreach ($t as $nom => $def) Bd::q("CREATE TABLE IF NOT EXISTS {{$nom}} ($def) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     Bd::$prefixe = $avant;

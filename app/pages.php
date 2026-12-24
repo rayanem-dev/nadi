@@ -25,11 +25,11 @@ function router(bool $https): void
     }
 
     if (!$GLOBALS['moi']) { page_connexion(); return; }
-    $pages = ['accueil', 'scanner', 'adherents', 'adherent', 'caisse', 'recu', 'formules', 'reglages', 'planning', 'seance'];
+    $pages = ['accueil', 'scanner', 'adherents', 'adherent', 'caisse', 'recu', 'formules', 'reglages', 'planning', 'seance', 'rappels', 'stats'];
     if (!in_array($p, $pages, true)) $p = 'accueil';
     // Un coach ne voit que son planning et ses séances.
     if ($GLOBALS['moi']['role'] === 'coach' && !in_array($p, ['planning', 'seance'], true)) $p = 'planning';
-    if (in_array($p, ['formules', 'reglages'], true) && $GLOBALS['moi']['role'] !== 'gerant') aller('accueil');
+    if (in_array($p, ['formules', 'reglages', 'stats'], true) && $GLOBALS['moi']['role'] !== 'gerant') aller('accueil');
     ('page_' . $p)();
 }
 
@@ -144,10 +144,11 @@ function action(string $a): void
     $demo = $GLOBALS['club']['code'] === 'demo';
     if ($demo && (str_starts_with($a, 'compte') || str_starts_with($a, 'sv_'))) throw new DomainException('err_demo');
     // Licence expirée : lecture seule, sauf l'entrée des adhérents et le téléchargement de ses données.
-    if (!in_array($a, ['sortir', 'entree', 'sv_telecharger', 'sv_sauvegarde'], true) && etat_club($GLOBALS['club']) === 'grace') throw new DomainException('err_lecture');
+    if (!in_array($a, ['sortir', 'entree', 'export', 'sv_telecharger', 'sv_sauvegarde'], true) && etat_club($GLOBALS['club']) === 'grace') throw new DomainException('err_lecture');
     if (!in_array($a, ['sortir', 'sv_telecharger'], true) && restauration_en_cours()) throw new DomainException('err_sauvegarde');
     if ($moi['role'] === 'coach' && !in_array($a, ['sortir', 'appel'], true)) throw new DomainException('err_droit');
     action_cours($a);
+    action_suivi($a);
     switch ($a) {
         case 'sv_sauvegarde': case 'sv_telecharger': case 'sv_restaurer':
             gerant_seul();

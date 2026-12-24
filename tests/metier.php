@@ -3,6 +3,7 @@
 require __DIR__ . '/../app/metier.php';
 require __DIR__ . '/../app/schema.php';
 require __DIR__ . '/../app/cours.php';
+require __DIR__ . '/../app/suivi.php';
 require __DIR__ . '/../app/i18n.php';
 date_default_timezone_set('Africa/Algiers');
 if (!str_contains((string) getenv('NADI_DSN'), 'test')) { fwrite(STDERR, "Base de test attendue (nom contenant « test »).\n"); exit(1); }
@@ -102,12 +103,26 @@ $k = commissions(date('Y-m'))[0];
 verifier('versement', [(int) $k['du'], (int) $k['verse']], [0, 50000]);
 verifier('appel fermé après versement', refuse(fn() => faire_appel($sc, [])), 'err_seance');
 
+$r = membre();
+$ar = souscrire((int) $r['id'], $mois, plus_jours(aujourdhui(), -25));
+$types = fn() => array_values(array_map(fn($x) => $x['type'], array_filter(rappels_du_jour(), fn($x) => $x['abo'] == $ar)));
+verifier('rappels fin et impayé', $types(), ['fin', 'impaye']);
+Bd::inserer('rappels', ['abonnement_id' => $ar, 'type' => 'fin', 'quand' => date('Y-m-d H:i:s'), 'auteur' => 't']);
+verifier('relancé : masqué', $types(), ['impaye']);
+souscrire((int) $r['id'], $mois);
+verifier('renouvelé : plus de rappel de fin', $types(), ['impaye']);
+verifier('numéros', [numero_international('0550 00 00 00'), numero_international('00213550000000'), numero_international('12')], ['213550000000', '213550000000', '']);
+$f = fopen('php://temp', 'w+'); ligne_csv($f, ['=1+1', 'ok']); rewind($f);
+verifier('CSV neutralisé', trim(stream_get_contents($f)), "'=1+1;ok");
+$st = statistiques(30);
+verifier('statistiques', [array_sum($st['heures']) > 0, array_sum($st['recettes']) > 0], [true, true]);
+
 Bd::$prefixe = "c{$c2}_";
 verifier('club cloisonné', (int) Bd::val('SELECT COUNT(*) FROM {adherents}'), 0);
 verifier('jeton d’un autre club', entrer($m['jeton'], 'avertir', 't')['motif'], 'acc_inconnu');
 
 foreach (TEXTES as $k => $v) if (count($v) !== 3 || in_array('', array_map('trim', $v), true)) verifier("traduction $k", false, true);
-preg_match_all("/\\bt\\('([a-z0-9_]+)'\\)|DomainException\\('(\\w+)'\\)|'(acc_\\w+)'/", file_get_contents(__DIR__ . '/../app/pages.php') . file_get_contents(__DIR__ . '/../app/metier.php') . file_get_contents(__DIR__ . '/../app/web.php') . file_get_contents(__DIR__ . '/../app/cours.php') . file_get_contents(__DIR__ . '/../app/pages_cours.php'), $x);
+preg_match_all("/\\bt\\('([a-z0-9_]+)'\\)|DomainException\\('(\\w+)'\\)|'(acc_\\w+)'/", file_get_contents(__DIR__ . '/../app/pages.php') . file_get_contents(__DIR__ . '/../app/metier.php') . file_get_contents(__DIR__ . '/../app/web.php') . file_get_contents(__DIR__ . '/../app/cours.php') . file_get_contents(__DIR__ . '/../app/pages_cours.php') . file_get_contents(__DIR__ . '/../app/suivi.php') . file_get_contents(__DIR__ . '/../app/pages_suivi.php'), $x);
 foreach (array_unique(array_filter(array_merge($x[1], $x[2], $x[3]))) as $k) if (!isset(TEXTES[$k]) && !preg_match('/_$/', $k)) verifier("clé $k présente", false, true);
 
 echo $ko ? "$ko échec(s)\n" : "Règles métier : tout passe.\n";

@@ -6,6 +6,8 @@ require __DIR__ . '/editeur.php';
 require __DIR__ . '/aide.php';
 require __DIR__ . '/cours.php';
 require __DIR__ . '/pages_cours.php';
+require __DIR__ . '/suivi.php';
+require __DIR__ . '/pages_suivi.php';
 date_default_timezone_set('Africa/Algiers');
 
 $chemin = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
@@ -86,8 +88,8 @@ function page(string $titre, string $corps, array $scripts = []): void
     $version = json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT'] . '/version.json') ?: '{}', true)['version'] ?? '';
     $menu = '';
     if (!empty($GLOBALS['moi'])) {
-        $pages = $GLOBALS['moi']['role'] === 'coach' ? ['planning'] : ['accueil', 'scanner', 'adherents', 'caisse', 'planning'];
-        if ($GLOBALS['moi']['role'] === 'gerant') array_push($pages, 'formules', 'reglages');
+        $pages = $GLOBALS['moi']['role'] === 'coach' ? ['planning'] : ['accueil', 'scanner', 'adherents', 'caisse', 'planning', 'rappels'];
+        if ($GLOBALS['moi']['role'] === 'gerant') array_push($pages, 'stats', 'formules', 'reglages');
         foreach ($pages as $p) $menu .= '<a href="' . url($p) . '"' . (($_GET['p'] ?? 'accueil') === $p ? ' aria-current="page"' : '') . '>' . h(t($p)) . '</a>';
         $menu = '<nav>' . $menu . '</nav>' . form('sortir', 'class="sortie"') . '<button class="discret">' . h(t('deconnexion')) . '</button></form>';
     }

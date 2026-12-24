@@ -13,7 +13,7 @@ function preparer_demo(): void
         if ($c && $c['demo_jour'] === aujourdhui()) return;
         if (!$c) $c = ['id' => creer_club('demo', 'Société Démo', 'demo', bin2hex(random_bytes(12)))];
         Bd::$prefixe = 'c' . (int) $c['id'] . '_';
-        foreach (['utilisateurs', 'adherents', 'formules', 'abonnements', 'gels', 'recus', 'compteurs', 'creneaux', 'presences', 'coachs', 'cours', 'seances', 'inscriptions'] as $t) Bd::q("DELETE FROM {{$t}}");
+        foreach (['utilisateurs', 'adherents', 'formules', 'abonnements', 'gels', 'recus', 'compteurs', 'creneaux', 'presences', 'coachs', 'cours', 'seances', 'inscriptions', 'rappels'] as $t) Bd::q("DELETE FROM {{$t}}");
         foreach (['demo' => 'gerant', 'demo-accueil' => 'accueil'] as $ident => $role) {
             Bd::inserer('utilisateurs', ['identifiant' => $ident, 'nom' => $ident, 'role' => $role, 'passe' => password_hash('demo', PASSWORD_DEFAULT)]);
         }
