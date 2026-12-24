@@ -2,11 +2,11 @@
 
 Application de l'écosystème JawlaDev (PHP 8 / MariaDB ou MySQL, sans dépendance à installer). Voir `CLAUDE.md` et `docs/CAHIER-DES-CHARGES.md`.
 
-## Ce qui est fait (lots 1 et 2)
-Connexion (gérant, accueil), formules, adhérents, abonnements, gel et reprise, paiements partiels, reçus numérotés et annulables, caisse du jour, carte QR, contrôle à l'entrée (créneaux hommes / femmes, impayés), page de l'adhérent. FR / EN / AR.
+## Ce qui est fait 
+Connexion (gérant, accueil), formules, adhérents, abonnements, gel et reprise, paiements partiels, reçus numérotés et annulables, caisse du jour, carte QR, contrôle à l'entrée (créneaux hommes / femmes, impayés), page de l'adhérent, cours, réservations, appel, commissions, console éditeur, licences, API JawlaDev, sauvegardes, démo, aide et Naïm. FR / EN / AR.
 
 ## Pas encore fait
-Cours, réservations, coachs, rappels, statistiques, exports ; console éditeur, `/jawla-admin/v1/`, sauvegardes, démo, Naïm, décor des fêtes, kit commercial, workflow de publication.
+Rappels, statistiques, exports, kit commercial. Mise en ligne : voir `docs/PUBLICATION.md`.
 
 ## Choix provisoires, à confirmer par le propriétaire
 - Un reste à payer avertit à l'entrée sans bloquer (réglable par club).

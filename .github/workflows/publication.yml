@@ -1,0 +1,82 @@
+name: Publication sur nadi.jawladev.com
+# Lancement à la main uniquement : rien n'est publié sans l'accord du propriétaire. Voir docs/PUBLICATION.md.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publication
+  cancel-in-progress: false
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: test-local
+          MARIADB_DATABASE: nadi_test
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    env:
+      NADI_DSN: mysql:host=127.0.0.1;dbname=nadi_test;charset=utf8mb4
+      NADI_USER: root
+      NADI_PASS: test-local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_mysql, mbstring, openssl' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: sh tests/tout.sh
+  publication:
+    needs: tests
+    runs-on: ubuntu-latest
+    env:
+      FTP_DIR: ${{ vars.FTP_DIR }}
+      FTP_DIR_PRIVE: ${{ vars.FTP_DIR_PRIVE }}
+    steps:
+      - name: Vérifier les réglages
+        env:
+          DB_NAME: ${{ secrets.DB_NAME }}
+          INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+        run: |
+          for v in FTP_DIR FTP_DIR_PRIVE DB_NAME INSTALL_KEY BACKUP_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::$v est vide (voir docs/PUBLICATION.md)"; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - name: Écrire la configuration du serveur
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
+          JAWLA_ADMIN_KEY: ${{ secrets.JAWLA_ADMIN_KEY }}
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+        run: |
+          php -r '
+            $c = ["dsn" => "mysql:host=" . (getenv("DB_HOST") ?: "localhost") . ";dbname=" . getenv("DB_NAME") . ";charset=utf8mb4",
+              "user" => getenv("DB_USER"), "pass" => getenv("DB_PASSWORD"), "base_url" => "https://nadi.jawladev.com", "donnees" => "",
+              "jawla_admin_key" => getenv("JAWLA_ADMIN_KEY") ?: "", "cle_sauvegarde" => getenv("BACKUP_KEY"), "install_key" => getenv("INSTALL_KEY")];
+            file_put_contents("app/config.local.php", "<?php\nreturn " . var_export($c, true) . ";\n");'
+      - name: Envoyer le code privé (hors du web)
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ftps2.fi.cloudlogin.co
+          protocol: ftps
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./app/
+          server-dir: ${{ vars.FTP_DIR_PRIVE }}
+      - name: Envoyer le site
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ftps2.fi.cloudlogin.co
+          protocol: ftps
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./public/
+          server-dir: ${{ vars.FTP_DIR }}

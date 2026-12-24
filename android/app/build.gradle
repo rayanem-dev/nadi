@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.jawladev.nadi'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.jawladev.nadi'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '2026.12.24.3'
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
