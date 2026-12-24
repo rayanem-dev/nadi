@@ -5,6 +5,7 @@ require __DIR__ . '/../app/schema.php';
 require __DIR__ . '/../app/cours.php';
 require __DIR__ . '/../app/suivi.php';
 require __DIR__ . '/../app/i18n.php';
+require __DIR__ . '/../app/aide.php';
 date_default_timezone_set('Africa/Algiers');
 if (!str_contains((string) getenv('NADI_DSN'), 'test')) { fwrite(STDERR, "Base de test attendue (nom contenant « test »).\n"); exit(1); }
 foreach (Bd::pdo()->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $t) Bd::pdo()->exec("DROP TABLE `$t`");
@@ -124,6 +125,17 @@ verifier('jeton d’un autre club', entrer($m['jeton'], 'avertir', 't')['motif']
 foreach (TEXTES as $k => $v) if (count($v) !== 3 || in_array('', array_map('trim', $v), true)) verifier("traduction $k", false, true);
 preg_match_all("/\\bt\\('([a-z0-9_]+)'\\)|DomainException\\('(\\w+)'\\)|'(acc_\\w+)'/", file_get_contents(__DIR__ . '/../app/pages.php') . file_get_contents(__DIR__ . '/../app/metier.php') . file_get_contents(__DIR__ . '/../app/web.php') . file_get_contents(__DIR__ . '/../app/cours.php') . file_get_contents(__DIR__ . '/../app/pages_cours.php') . file_get_contents(__DIR__ . '/../app/suivi.php') . file_get_contents(__DIR__ . '/../app/pages_suivi.php'), $x);
 foreach (array_unique(array_filter(array_merge($x[1], $x[2], $x[3]))) as $k) if (!isset(TEXTES[$k]) && !preg_match('/_$/', $k)) verifier("clé $k présente", false, true);
+
+// naim-kb.json publié : à jour et conforme au contrat (docs/reference/CONTRAT-NAIM-KB.md).
+$version = json_decode(file_get_contents(__DIR__ . '/../public/version.json'), true)['version'];
+$kb = json_decode(file_get_contents(__DIR__ . '/../public/naim-kb.json'), true);
+verifier('naim-kb.json à jour (php tools/generer-kb.php)', $kb, naim_kb($version));
+foreach ($kb['passages'] as $p) {
+    $ok = preg_match('/^[a-z0-9][a-z0-9._-]{1,79}$/', $p['id']) && mb_strlen($p['titre']) >= 3 && mb_strlen($p['titre']) <= 120
+        && mb_strlen($p['texte']) >= 40 && mb_strlen($p['texte']) <= 1200 && in_array($p['audience'], ['utilisateur', 'responsable'], true);
+    if (!$ok) verifier("passage {$p['id']} {$p['langue']}", false, true);
+}
+verifier('nouveautés en tête', json_decode(file_get_contents(__DIR__ . '/../public/nouveautes.json'), true)['versions'][0]['version'], $version);
 
 echo $ko ? "$ko échec(s)\n" : "Règles métier : tout passe.\n";
 exit($ko ? 1 : 0);

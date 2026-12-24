@@ -66,6 +66,35 @@ async function mesurer(page, ou) {
   await clic('#entree button');
   exiger(await page.locator('.verdict.rouge').count() === 1, 'carte inconnue : rouge');
 
+  // Lecture par la caméra : Chromium reçoit une image de la carte QR à la place d'une vraie caméra.
+  {
+    await page.goto(fiche);
+    const image = await page.evaluate(() => {
+      const img = document.querySelector('.qr img'), w = 640, h = 480, c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.imageSmoothingEnabled = false; x.drawImage(img, 120, 40, 400, 400);
+      const d = x.getImageData(0, 0, w, h).data, y = new Array(w * h);
+      for (let i = 0; i < y.length; i++) y[i] = d[i * 4] > 128 ? 235 : 16;
+      return { w, h, y };
+    });
+    const trame = Buffer.concat([Buffer.from('FRAME\n'), Buffer.from(image.y), Buffer.alloc(image.w * image.h / 2, 128)]);
+    const video = require('path').join(require('os').tmpdir(), 'nadi-camera.y4m');
+    require('fs').writeFileSync(video, Buffer.concat([Buffer.from(`YUV4MPEG2 W${image.w} H${image.h} F10:1 Ip A1:1 C420jpeg\n`), ...Array(20).fill(trame)]));
+    const nav2 = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${video}`] });
+    const c2 = await nav2.newContext({ permissions: ['camera'] });
+    await c2.addCookies(await ctx.cookies());
+    await c2.route('https://naim.jawladev.com/**', r => r.abort());
+    const p2 = await c2.newPage();
+    p2.on('pageerror', e => erreurs.push('JS caméra : ' + e.message));
+    await p2.goto(`${base}?p=scanner`);
+    await p2.click('#camera');
+    await p2.waitForSelector('.verdict', { timeout: 15000 }).catch(() => erreurs.push('la caméra n’a pas lu la carte'));
+    exiger((await p2.textContent('main')).includes('Exemple'), 'carte reconnue par la caméra');
+    await nav2.close();
+    require('fs').unlinkSync(video);
+  }
+
   await voir('reglages');
   await page.fill('.grille [name=nom]', 'Accueil'); await page.fill('[name=identifiant]', 'accueil'); await page.fill('[name=passe]', 'motdepasse2');
   await clic('form:has([name=passe]) button');
