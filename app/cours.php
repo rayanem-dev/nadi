@@ -1,6 +1,7 @@
 <?php
 /** Cours hebdomadaires, séances, réservations (avec liste d'attente), appel et commissions des coachs. */
 require_once __DIR__ . '/metier.php';
+require_once __DIR__ . '/Creneaux.php'; // brique « agenda » 1.0.0 de lib, telle quelle
 
 const JOURS_RESERVATION = 7;
 
@@ -19,7 +20,7 @@ function creer_cours(string $nom, int $coach, string $salle, int $jour, string $
     if (!Bd::val('SELECT GET_LOCK(CONCAT(DATABASE(), ?), 10)', $verrou)) throw new DomainException('err_session');
     try {
         foreach (Bd::tous('SELECT coach_id, salle, TIME_TO_SEC(debut) DIV 60 AS de, duree FROM {cours} WHERE actif=1 AND jour=?', [$jour]) as $c) {
-            if ($de >= $c['de'] + $c['duree'] || $c['de'] >= $de + $duree) continue;
+            if (!Creneaux::chevauche([[$de, $de + $duree]], [[(int) $c['de'], $c['de'] + $c['duree']]])) continue;
             if ((int) $c['coach_id'] === $coach) throw new DomainException('err_coach_pris');
             if (trim($salle) !== '' && mb_strtolower(trim($salle)) === mb_strtolower(trim($c['salle']))) throw new DomainException('err_salle_prise');
         }

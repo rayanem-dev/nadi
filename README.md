@@ -28,4 +28,5 @@ Copier `app/config.exemple.php` en `app/config.local.php`, puis créer un club :
 `kit/{fr,en,ar}/` : manuel, présentation, flyer, dépliant, e-mails. Le refaire : `sh tools/kit.sh` (base de test, voir l'en-tête).
 
 ## Code repris
+`app/Creneaux.php` : brique `agenda` 1.0.0 de `lib`, telle quelle (contrôle des doubles réservations).
 `basdepage`, `boutoninstaller`, `sw.js` : dépôt `lib`, tels quels. `qrcode-generator` 2.0.4 (MIT), `jsQR` 1.4.0 (Apache 2.0).
