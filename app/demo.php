@@ -13,7 +13,7 @@ function preparer_demo(): void
         if ($c && $c['demo_jour'] === aujourdhui()) return;
         if (!$c) $c = ['id' => creer_club('demo', 'Société Démo', 'demo', bin2hex(random_bytes(12)))];
         Bd::$prefixe = 'c' . (int) $c['id'] . '_';
-        foreach (['utilisateurs', 'adherents', 'formules', 'abonnements', 'gels', 'recus', 'compteurs', 'creneaux', 'presences'] as $t) Bd::q("DELETE FROM {{$t}}");
+        foreach (['utilisateurs', 'adherents', 'formules', 'abonnements', 'gels', 'recus', 'compteurs', 'creneaux', 'presences', 'coachs', 'cours', 'seances', 'inscriptions'] as $t) Bd::q("DELETE FROM {{$t}}");
         foreach (['demo' => 'gerant', 'demo-accueil' => 'accueil'] as $ident => $role) {
             Bd::inserer('utilisateurs', ['identifiant' => $ident, 'nom' => $ident, 'role' => $role, 'passe' => password_hash('demo', PASSWORD_DEFAULT)]);
         }
@@ -25,6 +25,11 @@ function preparer_demo(): void
             $a = souscrire($m, $f, plus_jours(aujourdhui(), $decal));
             $prix = (int) Bd::val('SELECT prix FROM {abonnements} WHERE id=?', [$a]);
             if ($paye) encaisser($a, (int) ($prix * $paye), 'especes', 'demo');
+        }
+        $uid = Bd::inserer('utilisateurs', ['identifiant' => 'demo-coach', 'nom' => 'demo-coach', 'role' => 'coach', 'passe' => password_hash('demo', PASSWORD_DEFAULT)]);
+        $coach = Bd::inserer('coachs', ['nom' => 'Coach Démo', 'tarif' => 50000, 'utilisateur_id' => $uid]);
+        foreach ([0, 1, 2] as $j) {
+            Bd::inserer('cours', ['nom' => 'Cours démo ' . ($j + 1), 'coach_id' => $coach, 'salle' => 'Salle 1', 'jour' => (int) date('w', strtotime("+$j day")), 'debut' => '18:00', 'places' => 12, 'public' => 'T']);
         }
         $pdo->prepare("UPDATE clubs SET demo_jour=?, impaye='avertir', statut='actif' WHERE id=?")->execute([aujourdhui(), $c['id']]);
     } finally {

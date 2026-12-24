@@ -1,7 +1,7 @@
 {
     "schema": 1,
     "appli": "nadi",
-    "version": "2026.12.24.2",
+    "version": "2026.12.24.3",
     "passages": [
         {
             "id": "connexion",
@@ -169,6 +169,78 @@
             "titre": "كيف ألغي وصلا؟",
             "texte": "افتح الوصل ثم «إلغاء الوصل» واذكر السبب. يبقى الوصل ظاهرا برقمه الذي لا يُعاد استعماله أبدا. للمسيّر فقط.",
             "url": "index.php?p=aide#annuler-recu",
+            "audience": "responsable"
+        },
+        {
+            "id": "reserver",
+            "langue": "fr",
+            "titre": "Comment réserver un cours ?",
+            "texte": "Sur la page personnelle de l’adhérent, choisissez un cours des sept prochains jours puis « Réserver ». Si le cours est complet, vous passez en liste d’attente.",
+            "url": "index.php?p=aide#reserver",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "reserver",
+            "langue": "en",
+            "titre": "How do I book a class?",
+            "texte": "On the member’s personal page, pick a class in the next seven days and “Book”. If the class is full you join the waiting list.",
+            "url": "index.php?p=aide#reserver",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "reserver",
+            "langue": "ar",
+            "titre": "كيف أحجز درسا؟",
+            "texte": "في الصفحة الشخصية للمنخرط اختر درسا خلال الأيام السبعة القادمة ثم «حجز». إذا كان الدرس مكتملا تُسجّل في قائمة الانتظار.",
+            "url": "index.php?p=aide#reserver",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "appel",
+            "langue": "fr",
+            "titre": "Comment faire l’appel d’un cours ?",
+            "texte": "Ouvrez « Cours », touchez la séance, cochez les personnes présentes puis « Valider l’appel ». La séance est alors comptée pour le coach.",
+            "url": "index.php?p=aide#appel",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "appel",
+            "langue": "en",
+            "titre": "How do I take class attendance?",
+            "texte": "Open “Classes”, tap the session, tick who is present then “Save attendance”. The session then counts for the coach.",
+            "url": "index.php?p=aide#appel",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "appel",
+            "langue": "ar",
+            "titre": "كيف أسجّل الحضور في درس؟",
+            "texte": "افتح «الحصص» واختر الحصة وحدد الحاضرين ثم «تأكيد الحضور». تُحتسب الحصة حينئذ للمدرب.",
+            "url": "index.php?p=aide#appel",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "commissions",
+            "langue": "fr",
+            "titre": "Comment suivre les commissions des coachs ?",
+            "texte": "Créez le coach avec sa commission par séance. Chaque appel validé compte une séance. Dans « Cours », partie « Commissions », marquez le montant du mois comme versé.",
+            "url": "index.php?p=aide#commissions",
+            "audience": "responsable"
+        },
+        {
+            "id": "commissions",
+            "langue": "en",
+            "titre": "How do I track coach fees?",
+            "texte": "Create the coach with a fee per session. Each saved attendance counts one session. Under “Classes”, “Fees”, mark the month’s amount as paid.",
+            "url": "index.php?p=aide#commissions",
+            "audience": "responsable"
+        },
+        {
+            "id": "commissions",
+            "langue": "ar",
+            "titre": "كيف أتابع أجور المدربين؟",
+            "texte": "أنشئ المدرب مع أجر الحصة. كل حضور مؤكد يُحتسب حصة. في «الحصص» قسم «أجور المدربين» سجّل مبلغ الشهر كمدفوع.",
+            "url": "index.php?p=aide#commissions",
             "audience": "responsable"
         },
         {

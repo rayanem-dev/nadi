@@ -2,6 +2,7 @@
 /** NADI_DSN, NADI_USER, NADI_PASS : une base de test vide (ses tables sont supprimées). */
 require __DIR__ . '/../app/metier.php';
 require __DIR__ . '/../app/schema.php';
+require __DIR__ . '/../app/cours.php';
 require __DIR__ . '/../app/i18n.php';
 date_default_timezone_set('Africa/Algiers');
 if (!str_contains((string) getenv('NADI_DSN'), 'test')) { fwrite(STDERR, "Base de test attendue (nom contenant « test »).\n"); exit(1); }
@@ -77,12 +78,36 @@ $samedi10h = strtotime('2027-01-02 10:00');
 Bd::inserer('creneaux', ['jour' => 6, 'debut' => '09:00', 'fin' => '12:00', 'public' => 'F']);
 verifier('créneau femmes', [creneau_ouvert('F', $samedi10h), creneau_ouvert('H', $samedi10h), creneau_ouvert('F', $samedi10h + 3 * 3600)], [true, false, false]);
 
+$coach = Bd::inserer('coachs', ['nom' => 'K', 'tarif' => 50000]);
+Bd::inserer('cours', ['nom' => 'C', 'coach_id' => $coach, 'jour' => (int) date('w'), 'debut' => '18:00', 'places' => 1, 'public' => 'T']);
+Bd::inserer('cours', ['nom' => 'F', 'coach_id' => $coach, 'jour' => (int) date('w'), 'debut' => '19:00', 'places' => 5, 'public' => 'F']);
+seances(aujourdhui());
+$l = seances(aujourdhui());
+verifier('séances créées une seule fois', count($l), 2);
+[$sc, $sf] = [(int) $l[0]['id'], (int) $l[1]['id']];
+$x = membre(); $y = membre();
+verifier('sans abonnement : pas de réservation', refuse(fn() => reserver($sc, (int) $x['id'])), 'acc_expire');
+souscrire((int) $x['id'], $mois); souscrire((int) $y['id'], $mois);
+verifier('place ferme puis attente', [reserver($sc, (int) $x['id']), reserver($sc, (int) $y['id']), reserver($sc, (int) $x['id'])], [true, false, true]);
+verifier('public respecté', refuse(fn() => reserver($sf, (int) $x['id'])), 'err_public');
+desinscrire($sc, (int) $x['id']);
+verifier('la liste d’attente avance', reserver($sc, (int) $y['id']), true);
+faire_appel($sc, [(string) $y['id']]);
+Bd::q('UPDATE {coachs} SET tarif=90000');
+faire_appel($sc, []);
+$k = commissions(date('Y-m'))[0];
+verifier('tarif figé, séance comptée une fois', [(int) $k['n'], (int) $k['du']], [1, 50000]);
+verser($coach, date('Y-m'));
+$k = commissions(date('Y-m'))[0];
+verifier('versement', [(int) $k['du'], (int) $k['verse']], [0, 50000]);
+verifier('appel fermé après versement', refuse(fn() => faire_appel($sc, [])), 'err_seance');
+
 Bd::$prefixe = "c{$c2}_";
 verifier('club cloisonné', (int) Bd::val('SELECT COUNT(*) FROM {adherents}'), 0);
 verifier('jeton d’un autre club', entrer($m['jeton'], 'avertir', 't')['motif'], 'acc_inconnu');
 
 foreach (TEXTES as $k => $v) if (count($v) !== 3 || in_array('', array_map('trim', $v), true)) verifier("traduction $k", false, true);
-preg_match_all("/\\bt\\('([a-z0-9_]+)'\\)|DomainException\\('(\\w+)'\\)|'(acc_\\w+)'/", file_get_contents(__DIR__ . '/../app/pages.php') . file_get_contents(__DIR__ . '/../app/metier.php') . file_get_contents(__DIR__ . '/../app/web.php'), $x);
+preg_match_all("/\\bt\\('([a-z0-9_]+)'\\)|DomainException\\('(\\w+)'\\)|'(acc_\\w+)'/", file_get_contents(__DIR__ . '/../app/pages.php') . file_get_contents(__DIR__ . '/../app/metier.php') . file_get_contents(__DIR__ . '/../app/web.php') . file_get_contents(__DIR__ . '/../app/cours.php') . file_get_contents(__DIR__ . '/../app/pages_cours.php'), $x);
 foreach (array_unique(array_filter(array_merge($x[1], $x[2], $x[3]))) as $k) if (!isset(TEXTES[$k]) && !preg_match('/_$/', $k)) verifier("clé $k présente", false, true);
 
 echo $ko ? "$ko échec(s)\n" : "Règles métier : tout passe.\n";

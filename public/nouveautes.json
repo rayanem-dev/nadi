@@ -1,4 +1,7 @@
-{"versions":[{"version":"2026.12.24.2","date":"2026-12-24",
+{"versions":[{"version":"2026.12.24.3","date":"2026-12-24",
+"fr":["Cours de la semaine, réservations et liste d’attente.","Appel des cours et commissions des coachs."],
+"en":["Weekly classes, bookings and waiting list.","Class attendance and coach fees."],
+"ar":["دروس الأسبوع والحجز وقائمة الانتظار.","تسجيل الحضور في الدروس وأجور المدربين."]},{"version":"2026.12.24.2","date":"2026-12-24",
 "fr":["Aide intégrée et assistant Naïm.","Sauvegarde et restauration des données du club."],
 "en":["Built-in help and the Naïm assistant.","Club data backup and restore."],
 "ar":["مساعدة مدمجة والمساعد نعيم.","حفظ بيانات النادي واسترجاعها."]},{"version":"2026.12.24.1","date":"2026-12-24",

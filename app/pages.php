@@ -25,8 +25,10 @@ function router(bool $https): void
     }
 
     if (!$GLOBALS['moi']) { page_connexion(); return; }
-    $pages = ['accueil', 'scanner', 'adherents', 'adherent', 'caisse', 'recu', 'formules', 'reglages'];
+    $pages = ['accueil', 'scanner', 'adherents', 'adherent', 'caisse', 'recu', 'formules', 'reglages', 'planning', 'seance'];
     if (!in_array($p, $pages, true)) $p = 'accueil';
+    // Un coach ne voit que son planning et ses séances.
+    if ($GLOBALS['moi']['role'] === 'coach' && !in_array($p, ['planning', 'seance'], true)) $p = 'planning';
     if (in_array($p, ['formules', 'reglages'], true) && $GLOBALS['moi']['role'] !== 'gerant') aller('accueil');
     ('page_' . $p)();
 }
@@ -144,6 +146,8 @@ function action(string $a): void
     // Licence expirée : lecture seule, sauf l'entrée des adhérents et le téléchargement de ses données.
     if (!in_array($a, ['sortir', 'entree', 'sv_telecharger', 'sv_sauvegarde'], true) && etat_club($GLOBALS['club']) === 'grace') throw new DomainException('err_lecture');
     if (!in_array($a, ['sortir', 'sv_telecharger'], true) && restauration_en_cours()) throw new DomainException('err_sauvegarde');
+    if ($moi['role'] === 'coach' && !in_array($a, ['sortir', 'appel'], true)) throw new DomainException('err_droit');
+    action_cours($a);
     switch ($a) {
         case 'sv_sauvegarde': case 'sv_telecharger': case 'sv_restaurer':
             gerant_seul();
@@ -231,7 +235,7 @@ function action(string $a): void
             $max = $GLOBALS['club']['limite_utilisateurs'];
             if ($max !== null && Bd::val('SELECT COUNT(*) FROM {utilisateurs} WHERE actif=1') >= $max) throw new DomainException('err_limite');
             Bd::inserer('utilisateurs', ['identifiant' => $ident, 'nom' => poste('nom', 120) ?: $ident,
-                'role' => poste('role', 10) === 'gerant' ? 'gerant' : 'accueil', 'passe' => password_hash($passe, PASSWORD_DEFAULT)]);
+                'role' => in_array(poste('role', 10), ['gerant', 'coach'], true) ? poste('role', 10) : 'accueil', 'passe' => password_hash($passe, PASSWORD_DEFAULT)]);
             $ok('reglages');
         case 'compte_etat':
             gerant_seul();
@@ -410,10 +414,10 @@ function page_reglages(): void
         . table(['jour', 'du', 'au', 'public', ''], array_map(fn($c) => [h(t('j' . $c['jour'])), ltr(substr($c['debut'], 0, 5)), ltr(substr($c['fin'], 0, 5)), h($publics[$c['public']]), $retirer($c)], $cr))
         . '<section class="carte">' . form('creneau', 'class="grille"') . liste('jour', 'jour', $jours) . champ('debut', 'du', 'type="time" required') . champ('fin', 'au', 'type="time" required')
         . liste('public', 'public', $publics) . '<button>' . h(t('ajouter')) . '</button></form></section>'
-        . '<h2>' . h(t('utilisateurs')) . '</h2>' . table(['nom', 'identifiant', 'role', ''], array_map(fn($u) => [h($u['nom']), ltr($u['identifiant']), h(t($u['role'] === 'gerant' ? 'gerant' : 'agent_accueil')),
+        . '<h2>' . h(t('utilisateurs')) . '</h2>' . table(['nom', 'identifiant', 'role', ''], array_map(fn($u) => [h($u['nom']), ltr($u['identifiant']), h(t(['gerant' => 'gerant', 'coach' => 'coach'][$u['role']] ?? 'agent_accueil')),
             $u['id'] == $GLOBALS['moi']['id'] ? '' : form('compte_etat') . '<input type="hidden" name="id" value="' . (int) $u['id'] . '"><button class="discret">' . h(t($u['actif'] ? 'desactiver' : 'activer')) . '</button></form>'], $comptes))
         . '<section class="carte">' . form('compte', 'class="grille"') . champ('nom', 'nom') . champ('identifiant', 'identifiant', 'type="text" required autocapitalize="none" autocomplete="off"')
-        . champ('passe', 'passe', 'type="password" required minlength="8" autocomplete="new-password"') . liste('role', 'role', ['accueil' => t('agent_accueil'), 'gerant' => t('gerant')])
+        . champ('passe', 'passe', 'type="password" required minlength="8" autocomplete="new-password"') . liste('role', 'role', ['accueil' => t('agent_accueil'), 'coach' => t('coach'), 'gerant' => t('gerant')])
         . '<button>' . h(t('ajouter')) . '</button></form></section>'
         . ($GLOBALS['club']['code'] === 'demo' ? '' : '<h2>' . h(t('sauvegardes')) . '</h2>' . bloc_sauvegardes(strtoupper($GLOBALS['club']['code']), 'sv_')));
 }
@@ -428,11 +432,21 @@ function page_moi(): void
         $m = Bd::un('SELECT * FROM {adherents} WHERE jeton=?', [is_string($_GET['t'] ?? null) ? $_GET['t'] : '']);
     }
     $GLOBALS['moi'] = null;
+    if ($m && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        // Le jeton de l'adresse tient lieu de compte : on n'agit que pour cet adhérent.
+        if (hash_equals(csrf(), poste('csrf', 64)) && etat_club($club) !== 'grace' && !restauration_en_cours()) {
+            try {
+                if (poste('a', 20) === 'moi_reserver') $_SESSION['msg'] = ['ok', reserver((int) poste('seance'), (int) $m['id'], true) ? 'ok' : 'en_attente'];
+                elseif (poste('a', 20) === 'moi_annuler') { desinscrire((int) poste('seance'), (int) $m['id']); $_SESSION['msg'] = ['ok', 'ok']; }
+            } catch (DomainException $e) { $_SESSION['msg'] = ['err', $e->getMessage()]; }
+        }
+        aller('moi', ['c' => $club['code'], 't' => $m['jeton']]);
+    }
     if (!$m) { http_response_code(404); page(t('err_introuvable'), ''); return; }
     $GLOBALS['club'] = $club;
     $abos = Bd::tous('SELECT * FROM {abonnements} WHERE adherent_id=? AND fin>=? ORDER BY debut', [$m['id'], aujourdhui()]);
     $pres = Bd::tous("SELECT quand FROM {presences} WHERE adherent_id=? AND resultat<>'rouge' ORDER BY id DESC LIMIT 20", [$m['id']]);
-    page($m['prenom'] . ' ' . $m['nom'], '<section class="carte qrcarte">' . qr_bloc($m['jeton']) . '</section><h2>' . h(t('abonnements')) . '</h2>'
+    page($m['prenom'] . ' ' . $m['nom'], '<section class="carte qrcarte">' . qr_bloc($m['jeton']) . '</section>' . bloc_reservation($m) . '<h2>' . h(t('abonnements')) . '</h2>'
         . table(['formule', 'debut', 'fin', 'restantes', 'reste'], array_map(fn($a) => [h($a['formule']), ltr(jour_fr($a['debut'])), ltr(jour_fr($a['fin'])),
             $a['restantes'] === null ? '∞' : (int) $a['restantes'], ltr(da($a['prix'] - paye((int) $a['id'])))], $abos))
         . '<h2>' . h(t('mes_presences')) . '</h2>' . table(['date'], array_map(fn($p) => [ltr(date('d/m/Y H:i', strtotime($p['quand'])))], $pres)),
