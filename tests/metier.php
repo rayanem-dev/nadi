@@ -1,0 +1,89 @@
+<?php
+/** NADI_DSN, NADI_USER, NADI_PASS : une base de test vide (ses tables sont supprimées). */
+require __DIR__ . '/../app/metier.php';
+require __DIR__ . '/../app/schema.php';
+require __DIR__ . '/../app/i18n.php';
+date_default_timezone_set('Africa/Algiers');
+if (!str_contains((string) getenv('NADI_DSN'), 'test')) { fwrite(STDERR, "Base de test attendue (nom contenant « test »).\n"); exit(1); }
+foreach (Bd::pdo()->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $t) Bd::pdo()->exec("DROP TABLE `$t`");
+
+$ko = 0;
+function verifier(string $quoi, $obtenu, $attendu): void
+{
+    global $ko;
+    if ($obtenu !== $attendu) { $ko++; echo "ÉCHEC $quoi : " . var_export($obtenu, true) . ' au lieu de ' . var_export($attendu, true) . "\n"; }
+}
+function refuse(callable $f): string { try { $f(); return ''; } catch (DomainException $e) { return $e->getMessage(); } }
+function membre(string $sexe = 'H'): array
+{
+    $id = Bd::inserer('adherents', ['nom' => 'Test', 'prenom' => 'A', 'sexe' => $sexe, 'jeton' => bin2hex(random_bytes(16)), 'cree' => date('Y-m-d H:i:s')]);
+    return Bd::un('SELECT * FROM {adherents} WHERE id=?', [$id]);
+}
+function oublier_passages(): void { Bd::q('UPDATE {presences} SET quand = quand - INTERVAL 1 HOUR'); }
+
+$c1 = creer_club('club-un', 'Club un', 'gerant', 'motdepasse1');
+$c2 = creer_club('club-deux', 'Club deux', 'gerant', 'motdepasse2');
+Bd::$prefixe = "c{$c1}_";
+$mois = Bd::inserer('formules', ['nom' => 'Mois', 'jours' => 30, 'prix' => 300000]);
+$pack = Bd::inserer('formules', ['nom' => 'Deux séances', 'jours' => 60, 'seances' => 2, 'prix' => 100000]);
+
+verifier('centimes', [centimes('2 500,50'), centimes('10'), centimes('-1'), centimes('abc')], [250050, 1000, null, null]);
+
+$m = membre();
+verifier('sans abonnement', entrer($m['jeton'], 'avertir', 't')['motif'], 'acc_expire');
+verifier('carte inconnue', entrer('NADI:' . str_repeat('0', 32), 'avertir', 't')['motif'], 'acc_inconnu');
+$a = souscrire((int) $m['id'], $mois);
+verifier('impayé bloqué', entrer($m['jeton'], 'bloquer', 't')['resultat'], 'rouge');
+verifier('impayé averti', entrer($m['jeton'], 'avertir', 't')['resultat'], 'orange');
+verifier('double passage', entrer($m['jeton'], 'avertir', 't')['motif'], 'acc_double');
+oublier_passages();
+$r1 = encaisser($a, 100000, 'especes', 't');
+verifier('trop-perçu', refuse(fn() => encaisser($a, 200001, 'especes', 't')), 'err_montant');
+$r2 = encaisser($a, 200000, 'especes', 't');
+verifier('numéros continus', Bd::q('SELECT numero FROM {recus} ORDER BY id')->fetchAll(PDO::FETCH_COLUMN), [1, 2]);
+verifier('soldé', entrer('NADI:' . $m['jeton'], 'bloquer', 't')['resultat'], 'vert');
+verifier('annulation sans motif', refuse(fn() => annuler_recu($r2, 't', ' ')), 'err_motif');
+annuler_recu($r2, 't', 'erreur');
+verifier('annulé non compté', paye($a), 100000);
+$r3 = encaisser($a, 50000, 'cheque', 't');
+verifier('numéro jamais réutilisé', (int) Bd::val('SELECT numero FROM {recus} WHERE id=?', [$r3]), 3);
+
+$suite = souscrire((int) $m['id'], $mois);
+verifier('renouvellement à la suite', Bd::val('SELECT debut FROM {abonnements} WHERE id=?', [$suite]), plus_jours(aujourdhui(), 30));
+oublier_passages();
+geler($a, aujourdhui(), plus_jours(aujourdhui(), 9), 'voyage');
+verifier('gel refuse', entrer($m['jeton'], 'avertir', 't')['motif'], 'acc_gel');
+verifier('gel prolonge', Bd::val('SELECT fin FROM {abonnements} WHERE id=?', [$a]), plus_jours(aujourdhui(), 39));
+verifier('gel décale le suivant', Bd::val('SELECT debut FROM {abonnements} WHERE id=?', [$suite]), plus_jours(aujourdhui(), 40));
+verifier('gel chevauchant', refuse(fn() => geler($a, aujourdhui(), aujourdhui(), 'x')), 'err_dates');
+reprendre($a);
+verifier('reprise rend les jours', Bd::val('SELECT fin FROM {abonnements} WHERE id=?', [$a]), plus_jours(aujourdhui(), 29));
+verifier('reprise recale le suivant', Bd::val('SELECT debut FROM {abonnements} WHERE id=?', [$suite]), plus_jours(aujourdhui(), 30));
+verifier('gel retiré', entrer($m['jeton'], 'avertir', 't')['motif'], 'acc_impaye');
+
+$p = membre('F');
+$ap = souscrire((int) $p['id'], $pack);
+foreach ([1, 0] as $reste) {
+    entrer($p['jeton'], 'avertir', 't');
+    entrer($p['jeton'], 'avertir', 't'); // double lecture : une seule séance décomptée
+    verifier("séances restantes $reste", (int) Bd::val('SELECT restantes FROM {abonnements} WHERE id=?', [$ap]), $reste);
+    oublier_passages();
+}
+verifier('carnet épuisé', entrer($p['jeton'], 'avertir', 't')['motif'], 'acc_seances');
+verifier('entrée forcée', entrer($p['jeton'], 'avertir', 't', 'accord gérant')['resultat'], 'orange');
+
+verifier('sans créneau : ouvert', creneau_ouvert('H'), true);
+$samedi10h = strtotime('2027-01-02 10:00');
+Bd::inserer('creneaux', ['jour' => 6, 'debut' => '09:00', 'fin' => '12:00', 'public' => 'F']);
+verifier('créneau femmes', [creneau_ouvert('F', $samedi10h), creneau_ouvert('H', $samedi10h), creneau_ouvert('F', $samedi10h + 3 * 3600)], [true, false, false]);
+
+Bd::$prefixe = "c{$c2}_";
+verifier('club cloisonné', (int) Bd::val('SELECT COUNT(*) FROM {adherents}'), 0);
+verifier('jeton d’un autre club', entrer($m['jeton'], 'avertir', 't')['motif'], 'acc_inconnu');
+
+foreach (TEXTES as $k => $v) if (count($v) !== 3 || in_array('', array_map('trim', $v), true)) verifier("traduction $k", false, true);
+preg_match_all("/\\bt\\('([a-z0-9_]+)'\\)|DomainException\\('(\\w+)'\\)|'(acc_\\w+)'/", file_get_contents(__DIR__ . '/../app/pages.php') . file_get_contents(__DIR__ . '/../app/metier.php') . file_get_contents(__DIR__ . '/../app/web.php'), $x);
+foreach (array_unique(array_filter(array_merge($x[1], $x[2], $x[3]))) as $k) if (!isset(TEXTES[$k]) && !preg_match('/_$/', $k)) verifier("clé $k présente", false, true);
+
+echo $ko ? "$ko échec(s)\n" : "Règles métier : tout passe.\n";
+exit($ko ? 1 : 0);
