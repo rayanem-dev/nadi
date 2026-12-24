@@ -15,7 +15,7 @@ Le serveur, `ftps2.fi.cloudlogin.co`, est celui du modèle `lib/hebergement` : �
 
 ## APK pour essayer
 L'APK affiche le site : **il ne montre Nadi qu'une fois le site en ligne**.
-Sur le téléphone, connecté à GitHub : dépôt `nadi`, fichier `apk/nadi-essai.apk` → télécharger, ouvrir, autoriser l'installation.
+GitHub → Actions → « APK d'essai » → Run workflow, puis Artifacts → `nadi-apk`. Décompresser, copier sur le téléphone, ouvrir, autoriser l'installation. (Il faut de la place dans le stockage des artifacts du compte : supprimer d'anciens artifacts si l'envoi échoue.)
 
 - APK d'essai, signé avec une clé jetable : désinstaller avant d'installer une version plus récente.
 - Une barre d'adresse reste visible tant que la clé n'est pas déclarée dans `public/.well-known/assetlinks.json`. Ce sera fait avec votre clé définitive, pour Google Play.
