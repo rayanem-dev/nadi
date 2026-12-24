@@ -4,18 +4,14 @@ function choisir_club(int $id): void { Bd::$prefixe = 'c' . $id . '_'; }
 function router(bool $https): void
 {
     $p = is_string($_GET['p'] ?? null) ? $_GET['p'] : 'accueil';
+    schema_central();
     if ($p === 'moi') { page_moi(); return; }
+    if ($p === 'aide') { entete_club(); page_aide(); return; }
+    if ($p === 'passe') { page_passe(); return; }
+    if ($p === 'installer') { page_installer(); return; }
+    if ($p === 'editeur') { router_editeur(); return; }
 
-    $GLOBALS['moi'] = null;
-    if (!empty($_SESSION['club'])) {
-        $club = Bd::un('SELECT * FROM clubs WHERE id=? AND actif=1', [$_SESSION['club']]);
-        if ($club) {
-            choisir_club((int) $club['id']);
-            $moi = Bd::un('SELECT * FROM {utilisateurs} WHERE id=? AND actif=1', [$_SESSION['uid']]);
-            if ($moi) { $GLOBALS['moi'] = $moi; $GLOBALS['club'] = $club; }
-        }
-    }
-
+    entete_club();
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!hash_equals(csrf(), poste('csrf', 64))) { $_SESSION['msg'] = ['err', 'err_session']; aller($p, array_filter(['id' => (int) ($_GET['id'] ?? 0)])); }
         $a = poste('a', 30);
@@ -35,27 +31,104 @@ function router(bool $https): void
     ('page_' . $p)();
 }
 
+/** Charge le compte connecté, si son club est toujours ouvert. */
+function entete_club(): void
+{
+    $GLOBALS['moi'] = null;
+    if (empty($_SESSION['club'])) return;
+    $club = club_par_id((int) $_SESSION['club']);
+    if (!$club || !club_ouvert($club)) return;
+    if ($club['code'] === 'demo') preparer_demo();
+    choisir_club((int) $club['id']);
+    // La démonstration est recréée chaque jour : on retrouve le compte par son identifiant.
+    $moi = Bd::un('SELECT * FROM {utilisateurs} WHERE identifiant=? AND actif=1', [$_SESSION['ident'] ?? '']);
+    if ($moi) { $GLOBALS['moi'] = $moi; $GLOBALS['club'] = $club; }
+}
+
+function router_editeur(): void
+{
+    $u = editeur_courant();
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!hash_equals(csrf(), poste('csrf', 64))) { $_SESSION['msg'] = ['err', 'err_session']; aller('editeur'); }
+        try {
+            if (!$u) { if (poste('a', 30) === 'ed_connexion') connexion_editeur(); aller('editeur'); }
+            action_editeur(poste('a', 30), $u);
+        } catch (DomainException $e) { $_SESSION['msg'] = ['err', $e->getMessage()]; }
+        catch (SauvegardesErreur $e) { $_SESSION['msg'] = ['err', 'err_sauvegarde']; }
+        aller('editeur');
+    }
+    page_editeur($u);
+}
+
+function page_aide(): void
+{
+    $i = ['fr' => 2, 'en' => 3, 'ar' => 4][langue()];
+    $c = '';
+    foreach (AIDE as $p) $c .= '<section class="carte" id="' . h($p[0]) . '"><h2>' . h($p[$i][0]) . '</h2><p>' . h($p[$i][1]) . '</p></section>';
+    page(t('aide'), $c . '<p><a href="' . url('accueil') . '">' . h(t('accueil')) . '</a></p>');
+}
+
+/** Choix du mot de passe par le lien d'invitation (72 h, une seule fois). */
+function page_passe(): void
+{
+    $jeton = is_string($_GET['t'] ?? null) ? $_GET['t'] : '';
+    $l = Bd::un('SELECT * FROM liens_passe WHERE empreinte=? AND expire>?', [hash('sha256', $jeton), date('Y-m-d H:i:s')]);
+    if (!$l) { page(t('choisir_passe'), '<p class="du">' . h(t('lien_perime')) . '</p>'); return; }
+    $club = club_par_id((int) $l['club_id']);
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals(csrf(), poste('csrf', 64))) {
+        if (strlen(mot_de_passe()) >= 8) {
+            $q = Bd::q('DELETE FROM liens_passe WHERE empreinte=?', [$l['empreinte']]);
+            if ($q->rowCount()) Bd::q('UPDATE c' . (int) $l['club_id'] . '_utilisateurs SET passe=? WHERE id=?', [password_hash(mot_de_passe(), PASSWORD_DEFAULT), $l['utilisateur_id']]);
+            $_SESSION['msg'] = ['ok', 'ok'];
+            aller('accueil', ['club' => $club['code']]);
+        }
+        $_SESSION['msg'] = ['err', 'err_champs'];
+    }
+    page(t('choisir_passe'), '<div class="carte etroite"><p>' . h(t('club')) . ' : ' . ltr($club['code']) . '</p>' . form('passe')
+        . champ('passe', 'passe', 'type="password" required minlength="8" autocomplete="new-password"') . '<button>' . h(t('enregistrer')) . '</button></form></div>');
+}
+
+/** Première installation (hébergement sans ligne de commande) : clé d'installation, puis compte éditeur. Une seule fois. */
+function page_installer(): void
+{
+    $cle = Bd::config('install_key');
+    if (strlen($cle) < 20 || Bd::val('SELECT COUNT(*) FROM editeurs')) { http_response_code(404); page(t('err_introuvable'), ''); return; }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals(csrf(), poste('csrf', 64))) {
+        $essai = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|installer');
+        if (!trop_d_essais($essai) && hash_equals($cle, poste('cle', 200)) && poste('identifiant', 60) !== '' && strlen(mot_de_passe()) >= 12) {
+            creer_editeur(poste('identifiant', 60), mot_de_passe());
+            preparer_demo();
+            $_SESSION['msg'] = ['ok', 'ok'];
+            aller('editeur');
+        }
+        noter_essai($essai);
+        $_SESSION['msg'] = ['err', 'err_champs'];
+    }
+    page(t('editeur'), '<div class="carte etroite">' . form('installer') . champ('cle', 'code', 'type="password" required') . champ('identifiant', 'identifiant', 'type="text" required')
+        . champ('passe', 'passe', 'type="password" required minlength="12" autocomplete="new-password"') . '<button>' . h(t('valider')) . '</button></form></div>');
+}
+
 function connexion(): void
 {
     $code = strtolower(poste('club', 40));
     $ident = poste('identifiant', 60);
     $cle = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $code . '|' . mb_strtolower($ident));
     Bd::$prefixe = '';
-    $depuis = date('Y-m-d H:i:s', time() - 900);
-    Bd::q('DELETE FROM tentatives WHERE quand<?', [$depuis]);
-    if (Bd::val('SELECT COUNT(*) FROM tentatives WHERE cle=?', [$cle]) >= 8) { $_SESSION['msg'] = ['err', 'err_essais']; return; }
-    $club = Bd::un('SELECT * FROM clubs WHERE code=? AND actif=1', [$code]);
+    if (trop_d_essais($cle)) { $_SESSION['msg'] = ['err', 'err_essais']; return; }
+    if ($code === 'demo' && Bd::val("SELECT COUNT(*) FROM clubs WHERE code='demo'")) preparer_demo();
+    $club = Bd::un('SELECT * FROM clubs WHERE code=?', [$code]);
     if ($club) {
         choisir_club((int) $club['id']);
         $u = Bd::un('SELECT * FROM {utilisateurs} WHERE identifiant=? AND actif=1', [$ident]);
-        if ($u && password_verify(is_string($_POST['passe'] ?? null) ? $_POST['passe'] : '', $u['passe'])) {
+        if ($u && password_verify(mot_de_passe(), $u['passe'])) {
+            if (!club_ouvert($club)) { $_SESSION['msg'] = ['err', 'err_ferme']; return; }
+            Bd::q('UPDATE clubs SET derniere_connexion=? WHERE id=?', [date('Y-m-d H:i:s'), $club['id']]);
             session_regenerate_id(true);
-            $_SESSION = ['club' => (int) $club['id'], 'uid' => (int) $u['id']];
+            $_SESSION = ['club' => (int) $club['id'], 'ident' => $u['identifiant']];
             return;
         }
     }
-    Bd::$prefixe = '';
-    Bd::q('INSERT INTO tentatives (cle, quand) VALUES (?, ?)', [$cle, date('Y-m-d H:i:s')]);
+    noter_essai($cle);
     $_SESSION['msg'] = ['err', 'err_identifiants'];
 }
 
@@ -66,7 +139,22 @@ function action(string $a): void
     $moi = $GLOBALS['moi'];
     $id = (int) ($_GET['id'] ?? 0);
     $ok = function (string $p, array $q = []) { $_SESSION['msg'] = ['ok', 'ok']; aller($p, $q); };
+    $demo = $GLOBALS['club']['code'] === 'demo';
+    if ($demo && (str_starts_with($a, 'compte') || str_starts_with($a, 'sv_'))) throw new DomainException('err_demo');
+    // Licence expirée : lecture seule, sauf l'entrée des adhérents et le téléchargement de ses données.
+    if (!in_array($a, ['sortir', 'entree', 'sv_telecharger', 'sv_sauvegarde'], true) && etat_club($GLOBALS['club']) === 'grace') throw new DomainException('err_lecture');
+    if (!in_array($a, ['sortir', 'sv_telecharger'], true) && restauration_en_cours()) throw new DomainException('err_sauvegarde');
     switch ($a) {
+        case 'sv_sauvegarde': case 'sv_telecharger': case 'sv_restaurer':
+            gerant_seul();
+            // L'espace est toujours celui du club connecté, jamais celui envoyé par le formulaire.
+            $espace = strtoupper($GLOBALS['club']['code']);
+            try {
+                if ($a === 'sv_telecharger') envoyer_fichier(Sauvegardes::fichier(poste('id', 40), $espace));
+                if ($a === 'sv_sauvegarde') Sauvegardes::creer($espace, 'manuelle', $moi['nom']);
+                else Sauvegardes::restaurer(poste('id', 40), $espace, poste('confirme', 120), $moi['nom']);
+            } catch (SauvegardesErreur $e) { throw new DomainException('err_sauvegarde'); }
+            $ok('reglages');
         case 'sortir':
             $_SESSION = [];
             session_regenerate_id(true);
@@ -140,6 +228,8 @@ function action(string $a): void
             $ident = poste('identifiant', 60);
             $passe = is_string($_POST['passe'] ?? null) ? $_POST['passe'] : '';
             if ($ident === '' || strlen($passe) < 8 || Bd::val('SELECT COUNT(*) FROM {utilisateurs} WHERE identifiant=?', [$ident])) throw new DomainException('err_champs');
+            $max = $GLOBALS['club']['limite_utilisateurs'];
+            if ($max !== null && Bd::val('SELECT COUNT(*) FROM {utilisateurs} WHERE actif=1') >= $max) throw new DomainException('err_limite');
             Bd::inserer('utilisateurs', ['identifiant' => $ident, 'nom' => poste('nom', 120) ?: $ident,
                 'role' => poste('role', 10) === 'gerant' ? 'gerant' : 'accueil', 'passe' => password_hash($passe, PASSWORD_DEFAULT)]);
             $ok('reglages');
@@ -324,15 +414,16 @@ function page_reglages(): void
             $u['id'] == $GLOBALS['moi']['id'] ? '' : form('compte_etat') . '<input type="hidden" name="id" value="' . (int) $u['id'] . '"><button class="discret">' . h(t($u['actif'] ? 'desactiver' : 'activer')) . '</button></form>'], $comptes))
         . '<section class="carte">' . form('compte', 'class="grille"') . champ('nom', 'nom') . champ('identifiant', 'identifiant', 'type="text" required autocapitalize="none" autocomplete="off"')
         . champ('passe', 'passe', 'type="password" required minlength="8" autocomplete="new-password"') . liste('role', 'role', ['accueil' => t('agent_accueil'), 'gerant' => t('gerant')])
-        . '<button>' . h(t('ajouter')) . '</button></form></section>');
+        . '<button>' . h(t('ajouter')) . '</button></form></section>'
+        . ($GLOBALS['club']['code'] === 'demo' ? '' : '<h2>' . h(t('sauvegardes')) . '</h2>' . bloc_sauvegardes(strtoupper($GLOBALS['club']['code']), 'sv_')));
 }
 
 /** Page de l'adhérent, sans compte : le lien contient son jeton secret. */
 function page_moi(): void
 {
-    $club = Bd::un('SELECT * FROM clubs WHERE code=? AND actif=1', [is_string($_GET['c'] ?? null) ? $_GET['c'] : '']);
+    $club = Bd::un('SELECT * FROM clubs WHERE code=?', [is_string($_GET['c'] ?? null) ? $_GET['c'] : '']);
     $m = null;
-    if ($club) {
+    if ($club && club_ouvert($club)) {
         choisir_club((int) $club['id']);
         $m = Bd::un('SELECT * FROM {adherents} WHERE jeton=?', [is_string($_GET['t'] ?? null) ? $_GET['t'] : '']);
     }

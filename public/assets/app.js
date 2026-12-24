@@ -13,5 +13,7 @@
     surLangue: function (l) { if (l !== lang) { cookie(l); location.reload(); } }
   });
   window.BoutonInstaller.monter({ cible: '#installer', icone: 'icon-192.png', langue: lang, serviceWorker: 'sw.js' });
+  window.ThemeDynamique.monter({ langue: lang, mode: document.body.getAttribute('data-ecran'), entete: 'header' });
+  window.Naim.monter({ app: 'nadi', nomApp: 'Nadi' });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-imprimer]')) window.print(); });
 }());

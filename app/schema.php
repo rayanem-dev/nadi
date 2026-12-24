@@ -3,11 +3,21 @@ require_once __DIR__ . '/bd.php';
 
 function schema_central(): void
 {
-    Bd::q("CREATE TABLE IF NOT EXISTS clubs (
-        id INT AUTO_INCREMENT PRIMARY KEY, code VARCHAR(40) NOT NULL UNIQUE, nom VARCHAR(120) NOT NULL,
-        actif TINYINT NOT NULL DEFAULT 1, impaye VARCHAR(10) NOT NULL DEFAULT 'avertir', cree DATETIME NOT NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-    Bd::q("CREATE TABLE IF NOT EXISTS tentatives (cle CHAR(64) NOT NULL, quand DATETIME NOT NULL, INDEX (cle, quand)) ENGINE=InnoDB");
+    $t = [
+        'clubs' => "id INT AUTO_INCREMENT PRIMARY KEY, code VARCHAR(40) NOT NULL UNIQUE, nom VARCHAR(120) NOT NULL,
+            impaye VARCHAR(10) NOT NULL DEFAULT 'avertir', contact_email VARCHAR(160) NULL,
+            statut VARCHAR(10) NOT NULL DEFAULT 'actif', licence_type VARCHAR(10) NOT NULL DEFAULT 'autre',
+            licence_debut DATE NULL, licence_fin DATE NULL, limite_utilisateurs INT NULL,
+            demo_jour DATE NULL, cree DATETIME NOT NULL, derniere_connexion DATETIME NULL",
+        'editeurs' => "id INT AUTO_INCREMENT PRIMARY KEY, identifiant VARCHAR(60) NOT NULL UNIQUE, passe VARCHAR(255) NOT NULL",
+        'journal_editeur' => "id INT AUTO_INCREMENT PRIMARY KEY, quand DATETIME NOT NULL, auteur VARCHAR(60) NOT NULL,
+            action VARCHAR(40) NOT NULL, club VARCHAR(40) NOT NULL DEFAULT '', detail VARCHAR(200) NOT NULL DEFAULT ''",
+        'liens_passe' => "empreinte CHAR(64) PRIMARY KEY, club_id INT NOT NULL, utilisateur_id INT NOT NULL, expire DATETIME NOT NULL",
+        'jawla_nonces' => "nonce VARCHAR(64) PRIMARY KEY, quand INT NOT NULL",
+        'jawla_idem' => "cle VARCHAR(64) PRIMARY KEY, code INT NOT NULL, reponse MEDIUMTEXT NOT NULL, quand DATETIME NOT NULL",
+        'tentatives' => "cle CHAR(64) NOT NULL, quand DATETIME NOT NULL, INDEX (cle, quand)",
+    ];
+    foreach ($t as $nom => $def) Bd::pdo()->exec("CREATE TABLE IF NOT EXISTS $nom ($def) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
 function schema_club(int $id): void
@@ -41,6 +51,7 @@ function schema_club(int $id): void
 function creer_club(string $code, string $nom, string $gerant, string $passe): int
 {
     schema_central();
+    if (in_array($code, ['admin', 'tous'], true)) throw new InvalidArgumentException('code réservé');
     if (!preg_match('/^[a-z0-9-]{2,40}$/', $code)) throw new InvalidArgumentException('code : a-z, 0-9 et - (2 à 40)');
     if (strlen($passe) < 8) throw new InvalidArgumentException('mot de passe : 8 caractères au moins');
     Bd::$prefixe = '';

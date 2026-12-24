@@ -1,0 +1,51 @@
+<?php
+/** Aide publique : source unique de la page « Aide » et de naim-kb.json. [id, audience, [fr…], [en…], [ar…]] */
+const AIDE = [
+['connexion', 'utilisateur',
+ ['Comment se connecter ?', 'Saisissez le code du club, votre identifiant et votre mot de passe, puis validez. Le code du club vous est donné à l’ouverture de votre espace.'],
+ ['How do I sign in?', 'Enter the club code, your username and your password, then confirm. The club code is given to you when your space is opened.'],
+ ['كيف أسجّل الدخول؟', 'أدخل رمز النادي واسم المستخدم وكلمة السر ثم أكّد. يُمنح لك رمز النادي عند فتح فضائك.']],
+['adherent-ajouter', 'utilisateur',
+ ['Comment ajouter un adhérent ?', 'Ouvrez « Adhérents », puis « Nouvel adhérent ». Saisissez le nom, le prénom et le sexe, puis enregistrez. La carte QR est créée en même temps.'],
+ ['How do I add a member?', 'Open “Members”, then “New member”. Enter last name, first name and gender, then save. The QR card is created at the same time.'],
+ ['كيف أضيف منخرطا؟', 'افتح «المنخرطون» ثم «منخرط جديد». أدخل اللقب والاسم والجنس ثم احفظ. تُنشأ بطاقة QR في نفس الوقت.']],
+['abonner', 'utilisateur',
+ ['Comment abonner ou renouveler ?', 'Sur la fiche de l’adhérent, choisissez la formule puis « Abonner ou renouveler ». Sans date de début, le nouvel abonnement commence à la suite de celui en cours.'],
+ ['How do I subscribe or renew?', 'On the member page, pick a plan then “Subscribe or renew”. Without a start date, the new subscription follows the current one.'],
+ ['كيف أشترك أو أجدّد؟', 'في صفحة المنخرط اختر الصيغة ثم «اشتراك أو تجديد». بدون تاريخ بداية يبدأ الاشتراك الجديد بعد الاشتراك الجاري.']],
+['encaisser', 'utilisateur',
+ ['Comment encaisser un paiement ?', 'Sur l’abonnement, saisissez le montant et le mode de paiement, puis « Encaisser ». Un paiement partiel est possible et un reçu numéroté est créé à chaque fois.'],
+ ['How do I take a payment?', 'On the subscription, enter the amount and method, then “Take payment”. Partial payments are allowed and a numbered receipt is created each time.'],
+ ['كيف أحصّل دفعة؟', 'في الاشتراك أدخل المبلغ وطريقة الدفع ثم «تحصيل». الدفع الجزئي ممكن ويُنشأ وصل مرقّم في كل مرة.']],
+['gel', 'utilisateur',
+ ['Comment geler un abonnement ?', 'Sur l’abonnement, ouvrez « Geler », indiquez les dates et le motif. La fin est repoussée de la durée gelée. « Reprendre » rend les jours non utilisés.'],
+ ['How do I freeze a subscription?', 'On the subscription, open “Freeze”, give the dates and the reason. The end date moves by the frozen period. “Resume” gives back unused days.'],
+ ['كيف أجمّد اشتراكا؟', 'في الاشتراك افتح «تجميد» وحدد التواريخ والسبب. يتأخر تاريخ النهاية بمدة التجميد، و«استئناف» يعيد الأيام غير المستعملة.']],
+['entree', 'utilisateur',
+ ['Comment contrôler une entrée ?', 'Ouvrez « Entrée », puis scannez la carte avec la caméra ou un lecteur. Vert autorise, orange avertit, rouge refuse. L’accueil peut laisser entrer avec un motif.'],
+ ['How do I check someone in?', 'Open “Check-in” and scan the card with the camera or a reader. Green grants, orange warns, red refuses. The front desk can still let in with a reason.'],
+ ['كيف أتحقق من الدخول؟', 'افتح «الدخول» وامسح البطاقة بالكاميرا أو بقارئ. الأخضر يسمح والبرتقالي ينبّه والأحمر يرفض. يمكن للاستقبال السماح مع ذكر السبب.']],
+['annuler-recu', 'responsable',
+ ['Comment annuler un reçu ?', 'Ouvrez le reçu puis « Annuler le reçu » et indiquez le motif. Le reçu reste visible avec son numéro, qui n’est jamais réutilisé. Réservé au gérant.'],
+ ['How do I cancel a receipt?', 'Open the receipt, then “Cancel receipt” and give a reason. The receipt stays visible with its number, which is never reused. Managers only.'],
+ ['كيف ألغي وصلا؟', 'افتح الوصل ثم «إلغاء الوصل» واذكر السبب. يبقى الوصل ظاهرا برقمه الذي لا يُعاد استعماله أبدا. للمسيّر فقط.']],
+['creneaux', 'responsable',
+ ['Comment séparer les créneaux hommes et femmes ?', 'Dans « Réglages », ajoutez des créneaux avec le jour, les heures et le public. Dès qu’un créneau existe, l’entrée est refusée en dehors des créneaux de la personne.'],
+ ['How do I set men’s and women’s hours?', 'In “Settings”, add time slots with the day, hours and audience. Once a slot exists, entry is refused outside the person’s slots.'],
+ ['كيف أحدد أوقات الرجال والنساء؟', 'في «الإعدادات» أضف توقيتا باليوم والساعات والفئة. عند وجود توقيت يُرفض الدخول خارج أوقات الشخص.']],
+['sauvegardes', 'responsable',
+ ['Comment sauvegarder et restaurer mes données ?', 'Dans « Réglages », partie « Sauvegardes », créez une sauvegarde ou téléchargez-la. Pour restaurer, retapez le nom du club ; une sauvegarde de sécurité est faite juste avant.'],
+ ['How do I back up and restore my data?', 'In “Settings”, under “Backups”, create a backup or download it. To restore, retype the club name; a safety backup is made just before.'],
+ ['كيف أحفظ بياناتي وأسترجعها؟', 'في «الإعدادات» قسم «النسخ الاحتياطية» أنشئ نسخة أو حمّلها. للاسترجاع أعد كتابة اسم النادي، وتُنشأ نسخة أمان قبل ذلك.']],
+];
+
+function naim_kb(string $version): array
+{
+    $p = [];
+    foreach (AIDE as [$id, $audience, $fr, $en, $ar]) {
+        foreach (['fr' => $fr, 'en' => $en, 'ar' => $ar] as $langue => [$titre, $texte]) {
+            $p[] = ['id' => $id, 'langue' => $langue, 'titre' => $titre, 'texte' => $texte, 'url' => "index.php?p=aide#$id", 'audience' => $audience];
+        }
+    }
+    return ['schema' => 1, 'appli' => 'nadi', 'version' => $version, 'passages' => $p];
+}

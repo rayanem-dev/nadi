@@ -1,9 +1,18 @@
 <?php
 require __DIR__ . '/metier.php';
 require __DIR__ . '/i18n.php';
+require __DIR__ . '/demo.php';
+require __DIR__ . '/editeur.php';
+require __DIR__ . '/aide.php';
 date_default_timezone_set('Africa/Algiers');
 
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+$chemin = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (str_contains($chemin, '/jawla-admin/v1/')) {
+    require __DIR__ . '/jawla.php';
+    jd_repondre($chemin, !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+}
+
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://naim.jawladev.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 header('Cache-Control: no-store');
@@ -59,6 +68,16 @@ function lien_adherent(array $m): string
     return '<a href="' . h(url('adherent', ['id' => $m['id']])) . '">' . '<bdi>' . h($m['nom'] . ' ' . $m['prenom']) . '</bdi></a>';
 }
 
+function mot_de_passe(): string { return is_string($_POST['passe'] ?? null) ? $_POST['passe'] : ''; }
+function trop_d_essais(string $cle): bool
+{
+    Bd::pdo()->prepare('DELETE FROM tentatives WHERE quand<?')->execute([date('Y-m-d H:i:s', time() - 900)]);
+    $q = Bd::pdo()->prepare('SELECT COUNT(*) FROM tentatives WHERE cle=?');
+    $q->execute([$cle]);
+    return $q->fetchColumn() >= 8;
+}
+function noter_essai(string $cle): void { Bd::pdo()->prepare('INSERT INTO tentatives VALUES (?,?)')->execute([$cle, date('Y-m-d H:i:s')]); }
+
 function page(string $titre, string $corps, array $scripts = []): void
 {
     $l = langue();
@@ -75,11 +94,11 @@ function page(string $titre, string $corps, array $scripts = []): void
     echo '<!doctype html><html lang="' . $l . '" dir="' . ($l === 'ar' ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12283f">'
         . '<title>' . h($titre) . ' · ' . h(t('app')) . '</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">'
-        . '<link rel="icon" href="icon-192.png"><link rel="stylesheet" href="assets/app.css"></head><body data-version="' . h($version) . '">'
-        . '<header><img src="icon-192.png" alt="" width="32" height="32"><strong>' . h($GLOBALS['club']['nom'] ?? t('app')) . '</strong><span id="installer"></span>' . $menu . '</header><main>'
+        . '<link rel="icon" href="icon-192.png"><link rel="stylesheet" href="themedynamique.css"><link rel="stylesheet" href="assets/app.css"></head><body data-version="' . h($version) . '" data-ecran="' . (empty($GLOBALS['moi']) ? 'accueil' : 'travail') . '">'
+        . '<header><img src="icon-192.png" alt="" width="32" height="32"><strong>' . h($GLOBALS['club']['nom'] ?? t('app')) . '</strong><span id="installer"></span><a href="' . url('aide') . '">' . h(t('aide')) . '</a>' . $menu . '</header><main>'
         . ($msg ? '<p class="msg ' . h($msg[0]) . '" role="status">' . h(t($msg[1])) . '</p>' : '')
         . '<h1>' . h($titre) . '</h1>' . $corps . '</main><div id="pied"></div>';
-    foreach (array_merge(['basdepage.js', 'boutoninstaller.js', 'assets/app.js'], $scripts) as $s) echo '<script src="' . $s . '"></script>';
+    foreach (array_merge(['basdepage.js', 'boutoninstaller.js', 'themedynamique.js', 'naim.js', 'assets/app.js'], $scripts) as $s) echo '<script src="' . $s . '"></script>';
     echo '</body></html>';
 }
 

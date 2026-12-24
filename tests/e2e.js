@@ -1,4 +1,4 @@
-// Parcours complet. Préparer une base vide avec le club « essai » (gerant / motdepasse1) et lancer `php -S 127.0.0.1:8089 -t public`.
+// Parcours complet, préparé et lancé par tests/tout.sh.
 const { chromium } = require('playwright');
 const base = process.env.NADI_URL || 'http://127.0.0.1:8089/index.php';
 const captures = process.env.CAPTURES;
@@ -9,12 +9,13 @@ const exiger = (cond, quoi) => { if (!cond) erreurs.push(quoi); };
 async function mesurer(page, ou) {
   const p = await page.evaluate(() => {
     const els = [...document.querySelectorAll('body *')].filter(e => ['fixed', 'sticky'].includes(getComputedStyle(e).position) && e.getClientRects().length);
-    const r = els.map(e => e.getBoundingClientRect()).filter(b => b.width && b.height);
-    let n = 0;
-    r.forEach((a, i) => r.slice(i + 1).forEach(b => { if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) n++; }));
+    // Le décor des fêtes (pointer-events:none) ne gêne aucun clic : il n'est pas mesuré.
+    const r = els.filter(e => getComputedStyle(e).pointerEvents !== 'none').map(e => [e.id || String(e.className) || e.tagName, e.getBoundingClientRect()]).filter(([, b]) => b.width && b.height);
+    const n = [];
+    r.forEach(([na, a], i) => r.slice(i + 1).forEach(([nb, b]) => { if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) n.push(na + ' / ' + nb); }));
     return { n, large: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
-  exiger(p.n === 0, `${ou} : ${p.n} recouvrement(s)`);
+  exiger(p.n.length === 0, `${ou} : recouvrement ${p.n.join(', ')}`);
   exiger(p.large <= 1, `${ou} : défile en largeur de ${p.large}px`);
 }
 
@@ -23,7 +24,8 @@ async function mesurer(page, ou) {
   const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   page.on('pageerror', e => erreurs.push('JS : ' + e.message));
-  page.on('console', m => m.type() === 'error' && erreurs.push('console : ' + m.text()));
+  await ctx.route('https://naim.jawladev.com/**', r => r.abort());
+  page.on('console', m => m.type() === 'error' && !m.text().includes('ERR_FAILED') && erreurs.push('console : ' + m.text()));
   page.on('response', r => r.status() >= 400 && erreurs.push(r.status() + ' ' + r.url()));
   const clic = sel => Promise.all([page.waitForNavigation(), page.click(sel)]);
   const voir = async p => { await page.goto(`${base}?p=${p}`); };
@@ -102,6 +104,54 @@ async function mesurer(page, ou) {
   exiger(await page.locator('.qr img').count() === 1, 'page adhérent');
   exiger(await page.locator('nav').count() === 0, 'page adhérent sans menu');
   await mesurer(page, 'page adhérent');
+
+  // Sauvegarde puis restauration depuis les réglages.
+  const connecter = async (club, ident, passe) => {
+    await voir('accueil');
+    await page.fill('[name=club]', club); await page.fill('[name=identifiant]', ident); await page.fill('[name=passe]', passe);
+    await clic('main button');
+  };
+  await page.goto(base);
+  await connecter('essai', 'gerant', 'motdepasse1');
+  await voir('reglages');
+  await clic('text=Sauvegarder maintenant');
+  await page.click('summary:has-text("Restaurer")');
+  await page.fill('[name=confirme]', "Salle d'essai");
+  await clic('button.danger');
+  exiger(await page.locator('.msg.ok').count() === 1, 'restauration depuis les réglages');
+  const dl = await Promise.all([page.waitForEvent('download'), page.click('text=Télécharger >> nth=0')]);
+  exiger(dl[0].suggestedFilename().endsWith('.sbk'), 'téléchargement');
+  await mesurer(page, 'réglages avec sauvegardes');
+  await clic('header .sortie button');
+
+  // Démonstration.
+  await connecter('demo', 'demo', 'demo');
+  exiger((await page.textContent('header')).includes('Société Démo'), 'connexion démo');
+  await voir('reglages');
+  exiger(!(await page.textContent('main')).includes('Sauvegarder maintenant'), 'pas de sauvegarde en démo');
+  if (captures) await page.screenshot({ path: captures + '/demo.png' });
+  await clic('header .sortie button');
+
+  // Console de l'éditeur, puis suspension d'un club.
+  await voir('editeur');
+  await page.fill('[name=identifiant]', 'editeur'); await page.fill('[name=passe]', 'motdepasse-editeur');
+  await clic('main button');
+  exiger((await page.textContent('table')).includes("Salle d'essai"), 'liste des clubs');
+  exiger(!(await page.textContent('main')).includes('Exemple'), 'aucune donnée métier chez l’éditeur');
+  for (const l of [390, 1200]) { await page.setViewportSize({ width: l, height: 844 }); await mesurer(page, `éditeur ${l}`); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  if (captures) await page.screenshot({ path: captures + '/editeur.png', fullPage: true });
+  await clic('text=Suspendre');
+  await clic('text=Se déconnecter');
+  await connecter('essai', 'gerant', 'motdepasse1');
+  exiger(await page.locator('nav').count() === 0 && (await page.textContent('.msg')).includes('suspendu'), 'club suspendu refusé');
+
+  // Aide publique et boutons flottants avec Naïm, dans les trois langues.
+  for (const langue of ['fr', 'ar', 'en']) {
+    await ctx.addCookies([{ name: 'nadi_lang', value: langue, url: base }]);
+    for (const p of ['aide', 'accueil']) { await voir(p); await mesurer(page, `${p} hors connexion ${langue}`); }
+  }
+  if (captures) await page.screenshot({ path: captures + '/connexion.png' });
 
   await nav.close();
   console.log(erreurs.length ? [...new Set(erreurs)].join('\n') : 'Parcours : tout passe.');

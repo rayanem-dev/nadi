@@ -1,0 +1,223 @@
+{
+    "schema": 1,
+    "appli": "nadi",
+    "version": "2026.12.24.2",
+    "passages": [
+        {
+            "id": "connexion",
+            "langue": "fr",
+            "titre": "Comment se connecter ?",
+            "texte": "Saisissez le code du club, votre identifiant et votre mot de passe, puis validez. Le code du club vous est donné à l’ouverture de votre espace.",
+            "url": "index.php?p=aide#connexion",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "connexion",
+            "langue": "en",
+            "titre": "How do I sign in?",
+            "texte": "Enter the club code, your username and your password, then confirm. The club code is given to you when your space is opened.",
+            "url": "index.php?p=aide#connexion",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "connexion",
+            "langue": "ar",
+            "titre": "كيف أسجّل الدخول؟",
+            "texte": "أدخل رمز النادي واسم المستخدم وكلمة السر ثم أكّد. يُمنح لك رمز النادي عند فتح فضائك.",
+            "url": "index.php?p=aide#connexion",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "adherent-ajouter",
+            "langue": "fr",
+            "titre": "Comment ajouter un adhérent ?",
+            "texte": "Ouvrez « Adhérents », puis « Nouvel adhérent ». Saisissez le nom, le prénom et le sexe, puis enregistrez. La carte QR est créée en même temps.",
+            "url": "index.php?p=aide#adherent-ajouter",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "adherent-ajouter",
+            "langue": "en",
+            "titre": "How do I add a member?",
+            "texte": "Open “Members”, then “New member”. Enter last name, first name and gender, then save. The QR card is created at the same time.",
+            "url": "index.php?p=aide#adherent-ajouter",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "adherent-ajouter",
+            "langue": "ar",
+            "titre": "كيف أضيف منخرطا؟",
+            "texte": "افتح «المنخرطون» ثم «منخرط جديد». أدخل اللقب والاسم والجنس ثم احفظ. تُنشأ بطاقة QR في نفس الوقت.",
+            "url": "index.php?p=aide#adherent-ajouter",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "abonner",
+            "langue": "fr",
+            "titre": "Comment abonner ou renouveler ?",
+            "texte": "Sur la fiche de l’adhérent, choisissez la formule puis « Abonner ou renouveler ». Sans date de début, le nouvel abonnement commence à la suite de celui en cours.",
+            "url": "index.php?p=aide#abonner",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "abonner",
+            "langue": "en",
+            "titre": "How do I subscribe or renew?",
+            "texte": "On the member page, pick a plan then “Subscribe or renew”. Without a start date, the new subscription follows the current one.",
+            "url": "index.php?p=aide#abonner",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "abonner",
+            "langue": "ar",
+            "titre": "كيف أشترك أو أجدّد؟",
+            "texte": "في صفحة المنخرط اختر الصيغة ثم «اشتراك أو تجديد». بدون تاريخ بداية يبدأ الاشتراك الجديد بعد الاشتراك الجاري.",
+            "url": "index.php?p=aide#abonner",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "encaisser",
+            "langue": "fr",
+            "titre": "Comment encaisser un paiement ?",
+            "texte": "Sur l’abonnement, saisissez le montant et le mode de paiement, puis « Encaisser ». Un paiement partiel est possible et un reçu numéroté est créé à chaque fois.",
+            "url": "index.php?p=aide#encaisser",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "encaisser",
+            "langue": "en",
+            "titre": "How do I take a payment?",
+            "texte": "On the subscription, enter the amount and method, then “Take payment”. Partial payments are allowed and a numbered receipt is created each time.",
+            "url": "index.php?p=aide#encaisser",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "encaisser",
+            "langue": "ar",
+            "titre": "كيف أحصّل دفعة؟",
+            "texte": "في الاشتراك أدخل المبلغ وطريقة الدفع ثم «تحصيل». الدفع الجزئي ممكن ويُنشأ وصل مرقّم في كل مرة.",
+            "url": "index.php?p=aide#encaisser",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "gel",
+            "langue": "fr",
+            "titre": "Comment geler un abonnement ?",
+            "texte": "Sur l’abonnement, ouvrez « Geler », indiquez les dates et le motif. La fin est repoussée de la durée gelée. « Reprendre » rend les jours non utilisés.",
+            "url": "index.php?p=aide#gel",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "gel",
+            "langue": "en",
+            "titre": "How do I freeze a subscription?",
+            "texte": "On the subscription, open “Freeze”, give the dates and the reason. The end date moves by the frozen period. “Resume” gives back unused days.",
+            "url": "index.php?p=aide#gel",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "gel",
+            "langue": "ar",
+            "titre": "كيف أجمّد اشتراكا؟",
+            "texte": "في الاشتراك افتح «تجميد» وحدد التواريخ والسبب. يتأخر تاريخ النهاية بمدة التجميد، و«استئناف» يعيد الأيام غير المستعملة.",
+            "url": "index.php?p=aide#gel",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "entree",
+            "langue": "fr",
+            "titre": "Comment contrôler une entrée ?",
+            "texte": "Ouvrez « Entrée », puis scannez la carte avec la caméra ou un lecteur. Vert autorise, orange avertit, rouge refuse. L’accueil peut laisser entrer avec un motif.",
+            "url": "index.php?p=aide#entree",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "entree",
+            "langue": "en",
+            "titre": "How do I check someone in?",
+            "texte": "Open “Check-in” and scan the card with the camera or a reader. Green grants, orange warns, red refuses. The front desk can still let in with a reason.",
+            "url": "index.php?p=aide#entree",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "entree",
+            "langue": "ar",
+            "titre": "كيف أتحقق من الدخول؟",
+            "texte": "افتح «الدخول» وامسح البطاقة بالكاميرا أو بقارئ. الأخضر يسمح والبرتقالي ينبّه والأحمر يرفض. يمكن للاستقبال السماح مع ذكر السبب.",
+            "url": "index.php?p=aide#entree",
+            "audience": "utilisateur"
+        },
+        {
+            "id": "annuler-recu",
+            "langue": "fr",
+            "titre": "Comment annuler un reçu ?",
+            "texte": "Ouvrez le reçu puis « Annuler le reçu » et indiquez le motif. Le reçu reste visible avec son numéro, qui n’est jamais réutilisé. Réservé au gérant.",
+            "url": "index.php?p=aide#annuler-recu",
+            "audience": "responsable"
+        },
+        {
+            "id": "annuler-recu",
+            "langue": "en",
+            "titre": "How do I cancel a receipt?",
+            "texte": "Open the receipt, then “Cancel receipt” and give a reason. The receipt stays visible with its number, which is never reused. Managers only.",
+            "url": "index.php?p=aide#annuler-recu",
+            "audience": "responsable"
+        },
+        {
+            "id": "annuler-recu",
+            "langue": "ar",
+            "titre": "كيف ألغي وصلا؟",
+            "texte": "افتح الوصل ثم «إلغاء الوصل» واذكر السبب. يبقى الوصل ظاهرا برقمه الذي لا يُعاد استعماله أبدا. للمسيّر فقط.",
+            "url": "index.php?p=aide#annuler-recu",
+            "audience": "responsable"
+        },
+        {
+            "id": "creneaux",
+            "langue": "fr",
+            "titre": "Comment séparer les créneaux hommes et femmes ?",
+            "texte": "Dans « Réglages », ajoutez des créneaux avec le jour, les heures et le public. Dès qu’un créneau existe, l’entrée est refusée en dehors des créneaux de la personne.",
+            "url": "index.php?p=aide#creneaux",
+            "audience": "responsable"
+        },
+        {
+            "id": "creneaux",
+            "langue": "en",
+            "titre": "How do I set men’s and women’s hours?",
+            "texte": "In “Settings”, add time slots with the day, hours and audience. Once a slot exists, entry is refused outside the person’s slots.",
+            "url": "index.php?p=aide#creneaux",
+            "audience": "responsable"
+        },
+        {
+            "id": "creneaux",
+            "langue": "ar",
+            "titre": "كيف أحدد أوقات الرجال والنساء؟",
+            "texte": "في «الإعدادات» أضف توقيتا باليوم والساعات والفئة. عند وجود توقيت يُرفض الدخول خارج أوقات الشخص.",
+            "url": "index.php?p=aide#creneaux",
+            "audience": "responsable"
+        },
+        {
+            "id": "sauvegardes",
+            "langue": "fr",
+            "titre": "Comment sauvegarder et restaurer mes données ?",
+            "texte": "Dans « Réglages », partie « Sauvegardes », créez une sauvegarde ou téléchargez-la. Pour restaurer, retapez le nom du club ; une sauvegarde de sécurité est faite juste avant.",
+            "url": "index.php?p=aide#sauvegardes",
+            "audience": "responsable"
+        },
+        {
+            "id": "sauvegardes",
+            "langue": "en",
+            "titre": "How do I back up and restore my data?",
+            "texte": "In “Settings”, under “Backups”, create a backup or download it. To restore, retype the club name; a safety backup is made just before.",
+            "url": "index.php?p=aide#sauvegardes",
+            "audience": "responsable"
+        },
+        {
+            "id": "sauvegardes",
+            "langue": "ar",
+            "titre": "كيف أحفظ بياناتي وأسترجعها؟",
+            "texte": "في «الإعدادات» قسم «النسخ الاحتياطية» أنشئ نسخة أو حمّلها. للاسترجاع أعد كتابة اسم النادي، وتُنشأ نسخة أمان قبل ذلك.",
+            "url": "index.php?p=aide#sauvegardes",
+            "audience": "responsable"
+        }
+    ]
+}

@@ -4,14 +4,22 @@ final class Bd
 {
     public static string $prefixe = '';
 
+    /** config.local.php sur le serveur, sinon variables NADI_<CLÉ>. */
+    public static function config(string $cle): string
+    {
+        static $c;
+        if ($c === null) {
+            $fichier = getenv('NADI_CONFIG') ?: __DIR__ . '/config.local.php';
+            $c = is_file($fichier) ? require $fichier : [];
+        }
+        return (string) ($c[$cle] ?? (getenv('NADI_' . strtoupper($cle)) ?: ''));
+    }
+
     public static function pdo(): PDO
     {
         static $pdo;
         if ($pdo) return $pdo;
-        $fichier = getenv('NADI_CONFIG') ?: __DIR__ . '/config.local.php';
-        $c = is_file($fichier) ? require $fichier : [
-            'dsn' => getenv('NADI_DSN'), 'user' => getenv('NADI_USER'), 'pass' => getenv('NADI_PASS'),
-        ];
+        $c = ['dsn' => self::config('dsn'), 'user' => self::config('user'), 'pass' => self::config('pass')];
         return $pdo = new PDO($c['dsn'], $c['user'], $c['pass'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

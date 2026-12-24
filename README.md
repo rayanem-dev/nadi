@@ -22,8 +22,7 @@ Copier `app/config.exemple.php` en `app/config.local.php`, puis créer un club :
     NADI_PASSE='…' php app/installer.php <code> "<nom du club>" <identifiant>
 
 ## Tests
-    NADI_DSN='mysql:host=localhost;dbname=nadi_test;charset=utf8mb4' NADI_USER=… NADI_PASS=… php tests/metier.php   # vide la base de test
-    node tests/e2e.js   # préparation en tête du fichier
+    NADI_DSN='mysql:host=localhost;dbname=nadi_test;charset=utf8mb4' NADI_USER=… NADI_PASS=… sh tests/tout.sh   # vide la base de test
 
 ## Code repris
 `basdepage`, `boutoninstaller`, `sw.js` : dépôt `lib`, tels quels. `qrcode-generator` 2.0.4 (MIT), `jsQR` 1.4.0 (Apache 2.0).
