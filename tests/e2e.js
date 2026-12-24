@@ -17,6 +17,13 @@ async function mesurer(page, ou) {
   });
   exiger(p.n.length === 0, `${ou} : recouvrement ${p.n.join(', ')}`);
   exiger(p.large <= 1, `${ou} : défile en largeur de ${p.large}px`);
+  // Accessibilité (facultatif) : NADI_AXE=/chemin/vers/axe.min.js. Les briques copiées de lib sont exclues.
+  if (process.env.NADI_AXE) {
+    await page.evaluate(require('fs').readFileSync(process.env.NADI_AXE, 'utf8'));
+    const v = await page.evaluate(async () => (await window.axe.run({ exclude: [['#pied'], ['.bdp-foot'], ['.bdp-prefs'], ['#installer'], ['[class^="td-"]'], ['[class*="naim"]']] },
+      { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => `${x.id} (${x.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' ; ')})`));
+    v.forEach(x => erreurs.push(`accessibilité ${x} [${ou.split(' ')[0]}]`));
+  }
 }
 
 (async () => {

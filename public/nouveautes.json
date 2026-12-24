@@ -1,4 +1,7 @@
-{"versions":[{"version":"2026.12.24.5","date":"2026-12-24",
+{"versions":[{"version":"2026.12.24.6","date":"2026-12-24",
+"fr":["Meilleure lisibilité et textes arabes revus."],
+"en":["Better readability and revised Arabic texts."],
+"ar":["وضوح أفضل ومراجعة النصوص العربية."]},{"version":"2026.12.24.5","date":"2026-12-24",
 "fr":["Durée des cours.","Un coach ou une salle ne peut plus avoir deux cours en même temps."],
 "en":["Class duration.","A coach or a room can no longer have two classes at once."],
 "ar":["مدة الدروس.","لم يعد ممكنا أن يكون للمدرب أو للقاعة درسان في نفس الوقت."]},{"version":"2026.12.24.4","date":"2026-12-24",

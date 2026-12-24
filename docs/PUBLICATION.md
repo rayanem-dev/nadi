@@ -1,6 +1,6 @@
 # Mise en ligne et APK
 
-Rien ne part tout seul : la publication se lance à la main.
+Rien ne part tout seul : la publication se lance à la main. La disposition (site dans un dossier, `nadi-app/` à côté) a été essayée sous Apache en local ; le FTPS et l'hébergeur ne l'ont pas été.
 
 ## Ce que vous faites une fois
 1. Chez l'hébergeur : sous-domaine `nadi.jawladev.com` (avec certificat HTTPS), base MySQL et son utilisateur, boîte `nadi@jawladev.com`.
@@ -12,6 +12,20 @@ Rien ne part tout seul : la publication se lance à la main.
 5. Créer vos clubs dans `https://nadi.jawladev.com/index.php?p=editeur`.
 
 Le serveur, `ftps2.fi.cloudlogin.co`, est celui du modèle `lib/hebergement` : à vérifier pour ce compte.
+
+## Après la mise en ligne, vérifier
+- `http://nadi.jawladev.com/` renvoie vers `https://`.
+- `https://nadi.jawladev.com/version.json` affiche la version ; `/.htaccess` est refusé.
+- La connexion `demo` / `demo` (code du club `demo`) ouvre la « Société Démo ».
+- Sauvegarder un club depuis la console, puis télécharger le fichier.
+- Scanner une carte avec la caméra d'un vrai téléphone.
+- Créer une évaluation depuis la console JawlaDev et vérifier que **l'e-mail d'invitation arrive** (envoi par la fonction `mail()` de l'hébergeur, non testé).
+- Dans la console JawlaDev : « Connecter » Nadi avec `JAWLA_ADMIN_KEY`, puis activer la sauvegarde de nuit.
+
+## Si la publication échoue
+Le compte FTP doit pouvoir écrire dans les **deux** dossiers. S'il est enfermé dans le dossier du sous-domaine, utiliser le compte FTP principal. Le dossier `donnees/` (sauvegardes) est créé à côté de `nadi-app/` : il doit rester hors du web et accessible en écriture à PHP.
+
+Une version suivante qui ajoute des tables devra les créer pour les clubs existants : à prévoir avant de la publier.
 
 ## APK pour essayer
 L'APK affiche le site : **il ne montre Nadi qu'une fois le site en ligne**.

@@ -61,7 +61,7 @@ function liste(string $nom, string $libelle, array $options, string $choix = '')
 function table(array $entetes, array $lignes): string
 {
     if (!$lignes) return '<p class="vide">' . h(t('rien')) . '</p>';
-    $r = '<div class="defile"><table><thead><tr>';
+    $r = '<div class="defile" tabindex="0"><table><thead><tr>';
     foreach ($entetes as $e) $r .= '<th>' . ($e === '' ? '' : h(t($e))) . '</th>';
     $r .= '</tr></thead><tbody>';
     foreach ($lignes as $l) $r .= '<tr><td>' . implode('</td><td>', $l) . '</td></tr>';

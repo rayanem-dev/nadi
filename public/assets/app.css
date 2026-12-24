@@ -1,4 +1,4 @@
-:root { --fond:#f4f6f9; --carte:#fff; --texte:#12283f; --doux:#5d6b7c; --trait:#d9dfe7; --bleu:#12283f; --orange:#c2500b; --bdp-accent:#12283f; --bi-main:#c2500b; --bi-accent2:#a94406; }
+:root { --fond:#f4f6f9; --carte:#fff; --texte:#12283f; --doux:#5d6b7c; --trait:#d9dfe7; --bleu:#12283f; --orange:#ad4608; --bdp-accent:#12283f; --bi-main:#c2500b; --bi-accent2:#a94406; }
 :root[data-theme="dark"] { --fond:#0c1622; --carte:#142436; --texte:#e8eef5; --doux:#9fb0c3; --trait:#2a4058; --bleu:#2f5f8f; --orange:#ff9350; --bdp-accent:#ff9350; --bdp-card:#142436; --bdp-on-accent:#0c1622; }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
