@@ -187,6 +187,9 @@ const TEXTES = [
 'recettes' => ['Recettes', 'Takings', 'المداخيل'],
 'export_adherents' => ['Exporter les adhérents (CSV)', 'Export members (CSV)', 'تصدير المنخرطين (CSV)'],
 'export_recus' => ['Exporter les reçus (CSV)', 'Export receipts (CSV)', 'تصدير الوصولات (CSV)'],
+'duree_min' => ['Durée (minutes)', 'Duration (minutes)', 'المدة (بالدقائق)'],
+'err_coach_pris' => ['Ce coach a déjà un cours à cette heure.', 'This coach already has a class at that time.', 'لدى هذا المدرب درس في نفس التوقيت.'],
+'err_salle_prise' => ['Cette salle est déjà occupée à cette heure.', 'This room is already taken at that time.', 'هذه القاعة محجوزة في نفس التوقيت.'],
 ];
 
 function langue(): string

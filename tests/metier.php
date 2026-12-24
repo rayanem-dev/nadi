@@ -118,6 +118,20 @@ verifier('CSV neutralisé', trim(stream_get_contents($f)), "'=1+1;ok");
 $st = statistiques(30);
 verifier('statistiques', [array_sum($st['heures']) > 0, array_sum($st['recettes']) > 0], [true, true]);
 
+$k1 = Bd::inserer('coachs', ['nom' => 'K1', 'tarif' => 0]);
+$k2 = Bd::inserer('coachs', ['nom' => 'K2', 'tarif' => 0]);
+$cr = fn(int $k, string $salle, string $h, int $d = 60, int $j = 1) => refuse(fn() => creer_cours('X', $k, $salle, $j, $h, $d, 5, 'T'));
+verifier('premier cours', $cr($k1, 'Salle A', '10:00'), '');
+verifier('coach déjà pris', $cr($k1, 'Salle B', '10:30'), 'err_coach_pris');
+verifier('salle déjà prise', $cr($k2, ' salle a ', '09:30'), 'err_salle_prise');
+verifier('cours englobant', $cr($k2, 'Salle A', '09:00', 180), 'err_salle_prise');
+verifier('à la suite : permis', [$cr($k1, 'Salle A', '11:00'), $cr($k1, 'Salle A', '09:00')], ['', '']);
+verifier('autre jour : permis', $cr($k1, 'Salle A', '10:00', 60, 2), '');
+verifier('autre coach et autre salle : permis', $cr($k2, 'Salle B', '10:00'), '');
+verifier('dépasse minuit', $cr($k2, 'Salle C', '23:30'), 'err_champs');
+Bd::q('UPDATE {cours} SET actif=0 WHERE coach_id=?', [$k1]);
+verifier('un cours retiré libère', $cr($k1, 'Salle A', '10:00'), '');
+
 Bd::$prefixe = "c{$c2}_";
 verifier('club cloisonné', (int) Bd::val('SELECT COUNT(*) FROM {adherents}'), 0);
 verifier('jeton d’un autre club', entrer($m['jeton'], 'avertir', 't')['motif'], 'acc_inconnu');

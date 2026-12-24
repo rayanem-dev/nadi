@@ -1,4 +1,7 @@
-{"versions":[{"version":"2026.12.24.4","date":"2026-12-24",
+{"versions":[{"version":"2026.12.24.5","date":"2026-12-24",
+"fr":["Durée des cours.","Un coach ou une salle ne peut plus avoir deux cours en même temps."],
+"en":["Class duration.","A coach or a room can no longer have two classes at once."],
+"ar":["مدة الدروس.","لم يعد ممكنا أن يكون للمدرب أو للقاعة درسان في نفس الوقت."]},{"version":"2026.12.24.4","date":"2026-12-24",
 "fr":["Rappels à envoyer par WhatsApp ou SMS.","Statistiques et export des adhérents et des reçus."],
 "en":["Reminders to send by WhatsApp or SMS.","Statistics, and export of members and receipts."],
 "ar":["تذكيرات ترسل عبر واتساب أو رسالة قصيرة.","إحصائيات وتصدير المنخرطين والوصولات."]},{"version":"2026.12.24.3","date":"2026-12-24",

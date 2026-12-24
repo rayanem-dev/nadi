@@ -4,6 +4,31 @@ require_once __DIR__ . '/metier.php';
 
 const JOURS_RESERVATION = 7;
 
+/**
+ * Crée un cours hebdomadaire. Un coach et une salle ne servent qu'un cours à la fois : intervalles [début, fin),
+ * donc un cours peut commencer à l'heure où le précédent finit. Une salle vide n'est pas contrôlée.
+ */
+function creer_cours(string $nom, int $coach, string $salle, int $jour, string $debut, int $duree, int $places, string $public): int
+{
+    if (trim($nom) === '' || $jour < 0 || $jour > 6 || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $debut) || $duree < 15 || $duree > 480 || $places < 1 || $places > 1000
+        || !in_array($public, ['H', 'F', 'T'], true) || !Bd::val('SELECT COUNT(*) FROM {coachs} WHERE id=?', [$coach])) throw new DomainException('err_champs');
+    $de = (int) substr($debut, 0, 2) * 60 + (int) substr($debut, 3, 2);
+    if ($de + $duree > 1440) throw new DomainException('err_champs');
+    // Verrou : deux créations simultanées ne passent pas toutes les deux le contrôle.
+    $verrou = [Bd::$prefixe . 'cours'];
+    if (!Bd::val('SELECT GET_LOCK(CONCAT(DATABASE(), ?), 10)', $verrou)) throw new DomainException('err_session');
+    try {
+        foreach (Bd::tous('SELECT coach_id, salle, TIME_TO_SEC(debut) DIV 60 AS de, duree FROM {cours} WHERE actif=1 AND jour=?', [$jour]) as $c) {
+            if ($de >= $c['de'] + $c['duree'] || $c['de'] >= $de + $duree) continue;
+            if ((int) $c['coach_id'] === $coach) throw new DomainException('err_coach_pris');
+            if (trim($salle) !== '' && mb_strtolower(trim($salle)) === mb_strtolower(trim($c['salle']))) throw new DomainException('err_salle_prise');
+        }
+        return Bd::inserer('cours', ['nom' => trim($nom), 'coach_id' => $coach, 'salle' => trim($salle), 'jour' => $jour, 'debut' => $debut, 'duree' => $duree, 'places' => $places, 'public' => $public]);
+    } finally {
+        Bd::val('SELECT RELEASE_LOCK(CONCAT(DATABASE(), ?))', $verrou);
+    }
+}
+
 /** Les séances des 7 prochains jours (ou à partir de $de), créées à la demande depuis les cours actifs. */
 function seances(string $de, int $jours = 7): array
 {

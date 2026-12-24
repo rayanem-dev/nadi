@@ -35,13 +35,7 @@ function action_cours(string $a): void
             $ok('planning');
         case 'cours':
             gerant_seul();
-            $jour = (int) poste('jour');
-            $debut = poste('debut', 5);
-            $places = (int) poste('places');
-            $public = poste('public', 1);
-            if (poste('nom') === '' || $jour < 0 || $jour > 6 || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $debut) || $places < 1 || $places > 1000
-                || !in_array($public, ['H', 'F', 'T'], true) || !Bd::val('SELECT COUNT(*) FROM {coachs} WHERE id=?', [(int) poste('coach')])) throw new DomainException('err_champs');
-            Bd::inserer('cours', ['nom' => poste('nom', 120), 'coach_id' => (int) poste('coach'), 'salle' => poste('salle', 60), 'jour' => $jour, 'debut' => $debut, 'places' => $places, 'public' => $public]);
+            creer_cours(poste('nom', 120), (int) poste('coach'), poste('salle', 60), (int) poste('jour'), poste('debut', 5), (int) poste('duree'), (int) poste('places'), poste('public', 1));
             $ok('planning');
         case 'cours_arreter':
             gerant_seul();
@@ -112,9 +106,9 @@ function page_planning(): void
         $c .= '<details class="carte"><summary>' . h(t('nouveau_coach')) . '</summary>' . form('coach', 'class="grille"') . champ('nom', 'nom', 'type="text" required')
             . champ('tarif', 'tarif', 'type="text" inputmode="decimal" required') . liste('compte', 'compte_lie', $comptes) . '<button>' . h(t('ajouter')) . '</button></form></details>';
         if ($coachs) $c .= '<details class="carte"><summary>' . h(t('nouveau_cours')) . '</summary>' . form('cours', 'class="grille"') . champ('nom', 'cours', 'type="text" required') . liste('coach', 'coach', $coachs)
-            . champ('salle', 'salle') . liste('jour', 'jour', $jours) . champ('debut', 'heure', 'type="time" required') . champ('places', 'places', 'type="number" min="1" max="1000" required')
+            . champ('salle', 'salle') . liste('jour', 'jour', $jours) . champ('debut', 'heure', 'type="time" required') . champ('duree', 'duree_min', 'type="number" min="15" max="480" step="5" required', '60') . champ('places', 'places', 'type="number" min="1" max="1000" required')
             . liste('public', 'public', ['T' => t('tous'), 'H' => t('homme'), 'F' => t('femme')]) . '<button>' . h(t('ajouter')) . '</button></form></details>';
-        $c .= table(['cours', 'jour', ''], array_map(fn($x) => ['<bdi>' . h($x['nom']) . '</bdi>', h(t('j' . $x['jour'])) . ' ' . ltr(substr($x['debut'], 0, 5)),
+        $c .= table(['cours', 'jour', ''], array_map(fn($x) => ['<bdi>' . h($x['nom']) . '</bdi>', h(t('j' . $x['jour'])) . ' ' . ltr(substr($x['debut'], 0, 5) . ' – ' . date('H:i', strtotime($x['debut']) + $x['duree'] * 60)),
             form('cours_arreter') . '<input type="hidden" name="id" value="' . (int) $x['id'] . '"><button class="discret">' . h(t('retirer')) . '</button></form>'], Bd::tous('SELECT * FROM {cours} WHERE actif=1 ORDER BY (jour+1)%7, debut')));
     }
     page(t('planning'), $c);

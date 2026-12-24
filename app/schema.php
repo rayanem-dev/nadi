@@ -44,7 +44,7 @@ function schema_club(int $id): void
             motif VARCHAR(200) NOT NULL DEFAULT '', agent VARCHAR(120) NOT NULL, INDEX (adherent_id, quand), INDEX (quand)",
         'coachs' => "id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(120) NOT NULL, tarif BIGINT NOT NULL, utilisateur_id INT NULL, actif TINYINT NOT NULL DEFAULT 1",
         'cours' => "id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(120) NOT NULL, coach_id INT NOT NULL, salle VARCHAR(60) NOT NULL DEFAULT '',
-            jour TINYINT NOT NULL, debut TIME NOT NULL, places INT NOT NULL, public CHAR(1) NOT NULL, actif TINYINT NOT NULL DEFAULT 1",
+            jour TINYINT NOT NULL, debut TIME NOT NULL, duree SMALLINT NOT NULL DEFAULT 60, places INT NOT NULL, public CHAR(1) NOT NULL, actif TINYINT NOT NULL DEFAULT 1",
         'seances' => "id INT AUTO_INCREMENT PRIMARY KEY, cours_id INT NOT NULL, date DATE NOT NULL, coach_id INT NOT NULL, annulee TINYINT NOT NULL DEFAULT 0,
             tarif BIGINT NULL, versee DATETIME NULL, UNIQUE (cours_id, date), INDEX (date)",
         'inscriptions' => "id INT AUTO_INCREMENT PRIMARY KEY, seance_id INT NOT NULL, adherent_id INT NOT NULL, present TINYINT NOT NULL DEFAULT 0, UNIQUE (seance_id, adherent_id)",

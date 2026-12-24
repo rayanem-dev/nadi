@@ -108,8 +108,12 @@ async function mesurer(page, ou) {
   await page.fill('details[open] [name=nom]', 'Coach Exemple'); await page.fill('[name=tarif]', '500'); await page.selectOption('[name=compte]', { label: 'Coach' });
   await clic('details[open] button');
   await page.click('summary:has-text("Nouveau cours")');
-  await page.fill('details[open] [name=nom]', 'Cours Exemple'); await page.selectOption('[name=jour]', String(new Date().getDay())); await page.fill('[name=debut]', '23:30'); await page.fill('[name=places]', '10');
+  await page.fill('details[open] [name=nom]', 'Cours Exemple'); await page.selectOption('[name=jour]', String(new Date().getDay())); await page.fill('[name=debut]', '23:00'); await page.fill('[name=places]', '10');
   await clic('details[open] button');
+  await page.click('summary:has-text("Nouveau cours")');
+  await page.fill('details[open] [name=nom]', 'Doublon'); await page.selectOption('[name=jour]', String(new Date().getDay())); await page.fill('[name=debut]', '23:00'); await page.fill('[name=places]', '10');
+  await clic('details[open] button');
+  exiger((await page.textContent('.msg')).includes('déjà un cours'), 'doublon de coach refusé');
   await clic('a:has-text("Cours Exemple") >> nth=0');
   const seance = page.url();
   await clic('text=Inscrire');
