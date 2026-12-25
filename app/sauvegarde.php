@@ -73,7 +73,7 @@ final class AdaptateurNadi implements SauvegardesHote
     public function nomsConfirmation(array $e): array { return [$e['nom']]; }
     public function dossierDonnees(): string
     {
-        $d = Bd::config('donnees') ?: __DIR__ . '/../donnees';
+        $d = Bd::config('donnees') ?: __DIR__ . '/donnees'; // dans le dossier protégé : son voisin peut être servi par le web
         if (!is_dir($d)) mkdir($d, 0750, true);
         return $d;
     }

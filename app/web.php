@@ -1,4 +1,14 @@
 <?php
+// Panne imprévue : un message utile au lieu d'une page vide. Seul le numéro d'erreur MySQL est montré, jamais le détail.
+set_exception_handler(function (Throwable $e): void {
+    error_log('Nadi : ' . $e);
+    if (!headers_sent()) {
+        http_response_code($e instanceof PDOException ? 503 : 500);
+        header('Content-Type: text/plain; charset=utf-8');
+    }
+    $code = $e instanceof PDOException ? (int) ($e->errorInfo[1] ?? $e->getCode()) : 0;
+    echo $e instanceof PDOException ? "Base de données indisponible (erreur $code)." : 'Erreur interne.';
+});
 require __DIR__ . '/metier.php';
 require __DIR__ . '/i18n.php';
 require __DIR__ . '/demo.php';

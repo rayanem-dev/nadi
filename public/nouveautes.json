@@ -1,4 +1,7 @@
-{"versions":[{"version":"2026.12.24.6","date":"2026-12-24",
+{"versions":[{"version":"2026.12.25.1","date":"2026-12-25",
+"fr":["Message clair en cas de panne et sauvegardes mieux protégées."],
+"en":["Clear message on failures and better protected backups."],
+"ar":["رسالة واضحة عند الأعطال وحماية أفضل للنسخ الاحتياطية."]},{"version":"2026.12.24.6","date":"2026-12-24",
 "fr":["Meilleure lisibilité et textes arabes revus."],
 "en":["Better readability and revised Arabic texts."],
 "ar":["وضوح أفضل ومراجعة النصوص العربية."]},{"version":"2026.12.24.5","date":"2026-12-24",
