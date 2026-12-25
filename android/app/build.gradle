@@ -7,8 +7,8 @@ android {
         applicationId 'com.jawladev.nadi'
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName '2026.12.24.4'
+        versionCode 2
+        versionName '2026.12.24.6'
     }
 }
 
