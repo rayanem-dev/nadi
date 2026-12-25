@@ -106,7 +106,7 @@ function page_installer(): void
         noter_essai($essai);
         $_SESSION['msg'] = ['err', 'err_champs'];
     }
-    page(t('editeur'), '<div class="carte etroite">' . form('installer') . champ('cle', 'code', 'type="password" required') . champ('identifiant', 'identifiant', 'type="text" required')
+    page(t('editeur'), '<div class="carte etroite">' . form('installer') . champ('cle', 'cle_install', 'type="password" required') . champ('identifiant', 'identifiant', 'type="text" required')
         . champ('passe', 'passe', 'type="password" required minlength="12" autocomplete="new-password"') . '<button>' . h(t('valider')) . '</button></form></div>');
 }
 

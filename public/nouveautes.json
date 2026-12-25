@@ -1,4 +1,7 @@
-{"versions":[{"version":"2026.12.25.1","date":"2026-12-25",
+{"versions":[{"version":"2026.12.25.2","date":"2026-12-25",
+"fr":["Libellé corrigé sur la page d’installation."],
+"en":["Fixed label on the installation page."],
+"ar":["تصحيح تسمية في صفحة التثبيت."]},{"version":"2026.12.25.1","date":"2026-12-25",
 "fr":["Message clair en cas de panne et sauvegardes mieux protégées."],
 "en":["Clear message on failures and better protected backups."],
 "ar":["رسالة واضحة عند الأعطال وحماية أفضل للنسخ الاحتياطية."]},{"version":"2026.12.24.6","date":"2026-12-24",

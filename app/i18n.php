@@ -72,6 +72,7 @@ const TEXTES = [
 'camera' => ['Ouvrir la caméra', 'Open camera', 'تشغيل الكاميرا'],
 'camera_ko' => ['Caméra indisponible : saisir ou scanner le code ci-dessus.', 'Camera unavailable: type or scan the code above.', 'الكاميرا غير متاحة: أدخل الرمز أو امسحه أعلاه.'],
 'code' => ['Code de la carte', 'Card code', 'رمز البطاقة'],
+'cle_install' => ['Clé d’installation', 'Installation key', 'مفتاح التثبيت'],
 'valider' => ['Valider', 'Check', 'تحقق'],
 'forcer' => ['Laisser entrer quand même', 'Let in anyway', 'السماح بالدخول'],
 'acc_ok' => ['Entrée autorisée', 'Access granted', 'الدخول مسموح'],
