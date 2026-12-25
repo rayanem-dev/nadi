@@ -23,6 +23,8 @@ Le serveur, `ftps2.fi.cloudlogin.co`, est celui du modèle `lib/hebergement` : �
 - Dans la console JawlaDev : « Connecter » Nadi avec `JAWLA_ADMIN_KEY`, puis activer la sauvegarde de nuit.
 
 ## Si la publication échoue
+La dernière étape appelle le site : elle échoue si une page ne répond pas. Page vide en erreur 500 : lire le journal d'erreurs PHP du sous-domaine chez l'hébergeur (souvent un fichier `error_log` dans son dossier) et vérifier la version de PHP (8.1 au moins).
+
 Le compte FTP doit pouvoir écrire dans les **deux** dossiers. S'il est enfermé dans le dossier du sous-domaine, utiliser le compte FTP principal. Les sauvegardes sont écrites dans `nadi-app/donnees/`, dossier interdit au web et qui doit être accessible en écriture à PHP.
 
 « Base de données indisponible (erreur N) » : 1045 = utilisateur ou mot de passe, 1049 = nom de la base, 1044 = droits de l'utilisateur, 2002 = `DB_HOST`.

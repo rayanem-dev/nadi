@@ -80,3 +80,9 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./public/
           server-dir: ${{ vars.FTP_DIR }}
+      - name: Vérifier que le site répond
+        run: |
+          for chemin in version.json index.php; do
+            code=$(curl -s -m 30 -o reponse.txt -w '%{http_code}' "https://nadi.jawladev.com/$chemin" || true)
+            if [ "$code" != 200 ]; then echo "::error::$chemin répond $code : $(head -c 200 reponse.txt)"; exit 1; fi
+          done
