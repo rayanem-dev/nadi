@@ -1,10 +1,12 @@
 <?php
-/** Point d'entrée unique. Le code privé est dans app/ (hors de la racine web). */
+/** Point d'entrée unique. Le code privé est dans app/ (hors de la racine web), ou dans nadi-app/ à côté du site,
+ *  ou, si l'hébergeur interdit à PHP de sortir du dossier du site, dans nadi-app/ à l'intérieur (fermé par .htaccess). */
 if (PHP_VERSION_ID < 80100) {
     http_response_code(503);
     exit('Nadi demande PHP 8.1 ou plus (8.3 conseillé). Version actuelle : ' . PHP_VERSION);
 }
-$app = is_dir(__DIR__ . '/../app') ? __DIR__ . '/../app' : __DIR__ . '/../nadi-app';
+$app = is_dir(__DIR__ . '/nadi-app') ? __DIR__ . '/nadi-app'
+    : (is_dir(__DIR__ . '/../app') ? __DIR__ . '/../app' : __DIR__ . '/../nadi-app');
 // Diagnostic du démarrage : nom du fichier et ligne seulement, jamais de chemin ni de détail.
 register_shutdown_function(function (): void {
     $e = error_get_last();
