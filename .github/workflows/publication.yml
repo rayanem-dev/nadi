@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.3', extensions: 'pdo_mysql, mbstring, openssl' }
+        with: { php-version: '8.3', extensions: 'pdo_mysql, mbstring, openssl', coverage: none }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
