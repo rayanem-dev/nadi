@@ -1,0 +1,31 @@
+name: Tests
+# Tous les tests à chaque poussée ; ne publie rien et n'utilise aucun secret.
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: test-local
+          MARIADB_DATABASE: nadi_test
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    env:
+      NADI_DSN: mysql:host=127.0.0.1;dbname=nadi_test;charset=utf8mb4
+      NADI_USER: root
+      NADI_PASS: test-local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_mysql, mbstring, openssl', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: sh tests/tout.sh
